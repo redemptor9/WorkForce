@@ -28,7 +28,9 @@ enum Industry: string
     case Gig = 'gig';
 
     /**
-     * @return array<string, string|list<string>>
+     * Shift names are "|"-separated, in the order Day, Night, Early, On-call.
+     *
+     * @return array<string, string>
      */
     public function profile(): array
     {
@@ -40,7 +42,7 @@ enum Industry: string
                 'gStandard' => 'RN', 'gSenior' => 'Senior RN', 'gSpecialist' => 'CO',
                 'licence' => 'NCK licence', 'cert' => 'BLS', 'advanced' => 'ACLS', 'specialistLicence' => 'COC licence', 'regulator' => 'Nursing Council',
                 'demand' => 'patient', 'tasks' => 'Care tasks', 'metric' => 'Care hours per patient',
-                'shifts' => ['Day', 'Night', 'Early', 'On-call'],
+                'shifts' => 'Day|Night|Early|On-call',
                 'summary' => 'Wards, 24/7 rotations, licences, patient ratios', 'output' => 'Patients seen, visits completed',
             ],
             self::Retail => [
@@ -50,7 +52,7 @@ enum Industry: string
                 'gStandard' => 'C1', 'gSenior' => 'SUP', 'gSpecialist' => 'CSL',
                 'licence' => 'Till certification', 'cert' => 'Food handling', 'advanced' => 'Cash office', 'specialistLicence' => 'Refund authority', 'regulator' => 'Company policy',
                 'demand' => 'customer', 'tasks' => 'Units scanned', 'metric' => 'Labour hours per customer',
-                'shifts' => ['Open', 'Close', 'Mid', 'Standby'],
+                'shifts' => 'Open|Close|Mid|Standby',
                 'summary' => 'Stores, peak-hour cover, minimum cover per till', 'output' => 'Sales per hour, units scanned',
             ],
             self::Hospitality => [
@@ -60,7 +62,7 @@ enum Industry: string
                 'gStandard' => 'S1', 'gSenior' => 'CPT', 'gSpecialist' => 'SOM',
                 'licence' => 'Food handler licence', 'cert' => 'First aid', 'advanced' => 'Alcohol service', 'specialistLicence' => 'Wine certification', 'regulator' => 'County health',
                 'demand' => 'cover', 'tasks' => 'Tables turned', 'metric' => 'Labour hours per cover',
-                'shifts' => ['Lunch', 'Dinner', 'Breakfast', 'Event'],
+                'shifts' => 'Lunch|Dinner|Breakfast|Event',
                 'summary' => 'Outlets, split shifts, tip pooling', 'output' => 'Covers served, tables turned',
             ],
             self::PersonalServices => [
@@ -70,7 +72,7 @@ enum Industry: string
                 'gStandard' => 'JR', 'gSenior' => 'SR', 'gSpecialist' => 'MB',
                 'licence' => 'Cosmetology licence', 'cert' => 'Hygiene', 'advanced' => 'Colour specialist', 'specialistLicence' => 'Barber licence', 'regulator' => 'County licensing',
                 'demand' => 'client', 'tasks' => 'Services performed', 'metric' => 'Staff hours per client',
-                'shifts' => ['Full day', 'Late', 'Morning', 'On-call'],
+                'shifts' => 'Full day|Late|Morning|On-call',
                 'summary' => 'Appointments and walk-ins, commission per service', 'output' => 'Clients served, service revenue',
             ],
             self::Manufacturing => [
@@ -80,7 +82,7 @@ enum Industry: string
                 'gStandard' => 'OP2', 'gSenior' => 'LL', 'gSpecialist' => 'MT',
                 'licence' => 'Machine ticket', 'cert' => 'Safety induction', 'advanced' => 'Forklift', 'specialistLicence' => 'Electrical ticket', 'regulator' => 'OSH Act',
                 'demand' => 'order', 'tasks' => 'Units produced', 'metric' => 'Labour hours per order',
-                'shifts' => ['Day', 'Night', 'Swing', 'Standby'],
+                'shifts' => 'Day|Night|Swing|Standby',
                 'summary' => 'Lines, 2- and 3-shift rotations, safety tickets', 'output' => 'Units produced, scrap rate',
             ],
             self::Logistics => [
@@ -90,7 +92,7 @@ enum Industry: string
                 'gStandard' => 'P1', 'gSenior' => 'TL', 'gSpecialist' => 'DRV',
                 'licence' => 'Forklift licence', 'cert' => 'Safety induction', 'advanced' => 'Hazmat', 'specialistLicence' => 'Driving licence', 'regulator' => 'NTSA',
                 'demand' => 'order', 'tasks' => 'Picks and packs', 'metric' => 'Labour hours per order',
-                'shifts' => ['Day wave', 'Night wave', 'Early wave', 'Standby'],
+                'shifts' => 'Day wave|Night wave|Early wave|Standby',
                 'summary' => 'Shift waves tied to dispatch, driving-hour limits', 'output' => 'Picks, packs, deliveries',
             ],
             self::Security => [
@@ -100,7 +102,7 @@ enum Industry: string
                 'gStandard' => 'G1', 'gSenior' => 'SS', 'gSpecialist' => 'CRO',
                 'licence' => 'PSRA licence', 'cert' => 'First aid', 'advanced' => 'Fire marshal', 'specialistLicence' => 'CCTV licence', 'regulator' => 'PSRA',
                 'demand' => 'checkpoint', 'tasks' => 'Patrols logged', 'metric' => 'Guard hours per checkpoint',
-                'shifts' => ['Day', 'Night', 'Relief', 'Standby'],
+                'shifts' => 'Day|Night|Relief|Standby',
                 'summary' => '12-hour posts across client sites, geofenced check-ins', 'output' => 'Patrols logged, incidents reported',
             ],
             self::CallCentre => [
@@ -110,7 +112,7 @@ enum Industry: string
                 'gStandard' => 'A1', 'gSenior' => 'TL', 'gSpecialist' => 'QA',
                 'licence' => 'Product certification', 'cert' => 'Data protection', 'advanced' => 'Escalations', 'specialistLicence' => 'QA certification', 'regulator' => 'Client SLA',
                 'demand' => 'call', 'tasks' => 'Calls handled', 'metric' => 'Agent hours per call',
-                'shifts' => ['Day', 'Night', 'Early', 'Overflow'],
+                'shifts' => 'Day|Night|Early|Overflow',
                 'summary' => 'Interval staffing, Erlang forecasts, adherence', 'output' => 'Calls handled, AHT, CSAT',
             ],
             self::Construction => [
@@ -120,7 +122,7 @@ enum Industry: string
                 'gStandard' => 'M1', 'gSenior' => 'FM', 'gSpecialist' => 'ENG',
                 'licence' => 'NCA trade card', 'cert' => 'Safety induction', 'advanced' => 'Working at height', 'specialistLicence' => 'EBK registration', 'regulator' => 'NCA',
                 'demand' => 'task', 'tasks' => 'Tasks signed off', 'metric' => 'Crew hours per task',
-                'shifts' => ['Day', 'Night pour', 'Early', 'Standby'],
+                'shifts' => 'Day|Night pour|Early|Standby',
                 'summary' => 'Project crews, GPS site check-in, equipment pairing', 'output' => 'Jobs completed, tasks signed off',
             ],
             self::Education => [
@@ -130,7 +132,7 @@ enum Industry: string
                 'gStandard' => 'T1', 'gSenior' => 'HOD', 'gSpecialist' => 'LT',
                 'licence' => 'TSC registration', 'cert' => 'Child safeguarding', 'advanced' => 'Exam marking', 'specialistLicence' => 'Lab safety', 'regulator' => 'TSC',
                 'demand' => 'learner', 'tasks' => 'Lessons taught', 'metric' => 'Staff hours per learner',
-                'shifts' => ['Full day', 'Evening prep', 'Morning', 'Duty'],
+                'shifts' => 'Full day|Evening prep|Morning|Duty',
                 'summary' => 'Timetables, terms, substitute pool', 'output' => 'Classes taught, cover lessons',
             ],
             self::Professional => [
@@ -140,7 +142,7 @@ enum Industry: string
                 'gStandard' => 'C2', 'gSenior' => 'MGR', 'gSpecialist' => 'TAX',
                 'licence' => 'ICPAK licence', 'cert' => 'Ethics', 'advanced' => 'IFRS', 'specialistLicence' => 'Tax agent licence', 'regulator' => 'ICPAK',
                 'demand' => 'engagement', 'tasks' => 'Billable hours', 'metric' => 'Hours per engagement',
-                'shifts' => ['Office', 'Client site', 'Remote', 'On-call'],
+                'shifts' => 'Office|Client site|Remote|On-call',
                 'summary' => 'Hybrid days, project time codes', 'output' => 'Billable hours, deliverables',
             ],
             self::Software => [
@@ -150,7 +152,7 @@ enum Industry: string
                 'gStandard' => 'E2', 'gSenior' => 'TL', 'gSpecialist' => 'SRE',
                 'licence' => 'Security training', 'cert' => 'Code review', 'advanced' => 'Incident commander', 'specialistLicence' => 'Cloud certification', 'regulator' => 'Team agreement',
                 'demand' => 'story point', 'tasks' => 'Stories delivered', 'metric' => 'Hours per story point',
-                'shifts' => ['Focus day', 'On-call', 'Core hours', 'Standby'],
+                'shifts' => 'Focus day|On-call|Core hours|Standby',
                 'summary' => 'Sprints, on-call rotas, protected focus time', 'output' => 'Stories delivered, releases shipped',
             ],
             self::ItOps => [
@@ -160,7 +162,7 @@ enum Industry: string
                 'gStandard' => 'T2', 'gSenior' => 'SL', 'gSpecialist' => 'NET',
                 'licence' => 'POS certification', 'cert' => 'ITIL', 'advanced' => 'Payments', 'specialistLicence' => 'CCNA', 'regulator' => 'SLA policy',
                 'demand' => 'ticket', 'tasks' => 'Tickets resolved', 'metric' => 'Staff hours per ticket',
-                'shifts' => ['Day', 'Night', 'Trading hours', 'On-call'],
+                'shifts' => 'Day|Night|Trading hours|On-call',
                 'summary' => '24/7 support, branch visits, skill routing', 'output' => 'Tickets resolved, SLAs met',
             ],
             self::Agriculture => [
@@ -170,7 +172,7 @@ enum Industry: string
                 'gStandard' => 'P1', 'gSenior' => 'FS', 'gSpecialist' => 'TD',
                 'licence' => 'Estate ID', 'cert' => 'Chemical safety', 'advanced' => 'First aid', 'specialistLicence' => 'Driving licence', 'regulator' => 'Estate policy',
                 'demand' => 'tonne', 'tasks' => 'Kilos picked', 'metric' => 'Labour hours per tonne',
-                'shifts' => ['Morning', 'Afternoon', 'Early', 'Standby'],
+                'shifts' => 'Morning|Afternoon|Early|Standby',
                 'summary' => 'Seasonal labour, piece-rate pay', 'output' => 'Kilos picked, rows harvested',
             ],
             self::Gig => [
@@ -180,15 +182,23 @@ enum Industry: string
                 'gStandard' => '4★', 'gSenior' => '5★', 'gSpecialist' => 'PRO',
                 'licence' => 'ID verified', 'cert' => 'Induction', 'advanced' => 'Top rated', 'specialistLicence' => 'Trade certificate', 'regulator' => 'Platform policy',
                 'demand' => 'booking', 'tasks' => 'Shifts completed', 'metric' => 'Hours per booking',
-                'shifts' => ['Day', 'Night', 'Short', 'Standby'],
+                'shifts' => 'Day|Night|Short|Standby',
                 'summary' => 'Open shifts claimed by workers, instant pay-out', 'output' => 'Shifts completed, ratings',
             ],
         };
     }
 
+    /**
+     * @return list<string>
+     */
+    public function shiftNames(): array
+    {
+        return explode('|', $this->profile()['shifts']);
+    }
+
     public function label(): string
     {
-        return (string) $this->profile()['name'];
+        return $this->profile()['name'];
     }
 
     /**
@@ -297,6 +307,6 @@ enum Industry: string
     {
         $p = $this->profile();
 
-        return ['value' => $this->value, 'label' => (string) $p['name'], 'summary' => (string) $p['summary'], 'output' => (string) $p['output']];
+        return ['value' => $this->value, 'label' => $p['name'], 'summary' => $p['summary'], 'output' => $p['output']];
     }
 }

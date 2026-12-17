@@ -170,9 +170,15 @@ class WorkforceController extends Controller
     {
         $industry = CurrentIndustry::resolve($request);
 
-        if (isset($props['shiftTypes'])) {
-            $names = $industry->profile()['shifts'];
-            $props['shiftTypes'] = array_map(fn (array $t, int $i) => [...$t, 'name' => $names[$i] ?? $t['name']], $props['shiftTypes'], array_keys($props['shiftTypes']));
+        if (isset($props['shiftTypes']) && is_array($props['shiftTypes'])) {
+            $names = $industry->shiftNames();
+            $types = [];
+
+            foreach (array_values($props['shiftTypes']) as $i => $type) {
+                $types[] = is_array($type) ? [...$type, 'name' => $names[$i] ?? $type['name'] ?? ''] : $type;
+            }
+
+            $props['shiftTypes'] = $types;
         }
 
         /** @var array<string, mixed> $translated */

@@ -123,8 +123,14 @@ class WorkforceController extends Controller
     {
         return $this->page($request, 'rules/index', [
             'shiftTypes' => $this->demo->shiftTypes(),
+            'customRules' => $this->modules->customRules(),
             ...$this->modules->rules(),
         ]);
+    }
+
+    public function forecast(Request $request): Response
+    {
+        return $this->page($request, 'forecast/index', ['forecast' => $this->modules->forecast()]);
     }
 
     /** The salon runs its own catalogue, so this page is not translated. */

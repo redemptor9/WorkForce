@@ -294,3 +294,44 @@ export type Integration = {
     summary: string;
     connected: boolean;
 };
+
+export type ForecastDay = {
+    date: string;
+    label: string;
+    forecast: number;
+    low: number;
+    high: number;
+    needed: number;
+    scheduled: number;
+    drivers: string[];
+};
+
+export type RosterOption = {
+    id: string;
+    name: string;
+    cost: number;
+    gaps: number;
+    overtime: number;
+    fatigue: 'Low' | 'Medium' | 'High';
+    summary: string;
+    recommended?: boolean;
+};
+
+export type ForecastData = {
+    week: string;
+    accuracy: number;
+    days: ForecastDay[];
+    signals: string[];
+    options: RosterOption[];
+};
+
+export type CustomRule = {
+    id: number;
+    when: string;
+    whenValue: string;
+    if: string;
+    ifValue: string;
+    action: string;
+    actionValue: string;
+    enabled: boolean;
+};

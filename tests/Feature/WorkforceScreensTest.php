@@ -82,7 +82,7 @@ class WorkforceScreensTest extends TestCase
             ->has('insights', 4)
         );
 
-        foreach (['schedule', 'attendance', 'leave', 'people', 'output', 'pay', 'messages', 'rules', 'services', 'tenants', 'audit', 'integrations'] as $route) {
+        foreach (['schedule', 'attendance', 'leave', 'people', 'output', 'pay', 'messages', 'rules', 'services', 'forecast', 'tenants', 'audit', 'integrations'] as $route) {
             $this->get(route($route))->assertOk();
         }
     }

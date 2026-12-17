@@ -150,4 +150,61 @@ class ModulesDemo
             'shiftPremiums' => ['D' => 0, 'N' => 25, 'E' => 0, 'C' => 0],
         ];
     }
+
+    /**
+     * Next week's demand forecast with its range, drivers and the staff it
+     * calls for, plus three roster options the cost optimiser compared.
+     *
+     * @return array<string, mixed>
+     */
+    public function forecast(): array
+    {
+        // [forecast, low, high, nurses needed, nurses scheduled, drivers]
+        $rows = [
+            [29, 26, 32, 8, 8, ['Monday admissions run high']],
+            [30, 27, 33, 8, 7, ['Two theatre lists']],
+            [27, 25, 30, 7, 7, []],
+            [34, 30, 38, 9, 7, ['Christmas Eve', 'Fewer discharges before holidays']],
+            [31, 27, 36, 9, 6, ['Christmas Day', '3 nurses on leave']],
+            [26, 23, 30, 7, 7, ['Boxing Day']],
+            [24, 21, 27, 6, 6, []],
+        ];
+        $start = $this->weekStart->addWeek();
+
+        return [
+            'week' => $start->format('j M').' – '.$start->addDays(6)->format('j M'),
+            'accuracy' => 92,
+            'days' => array_map(fn (array $r, int $i) => [
+                'date' => $start->addDays($i)->toDateString(),
+                'label' => $start->addDays($i)->format('D'),
+                'forecast' => $r[0],
+                'low' => $r[1],
+                'high' => $r[2],
+                'needed' => $r[3],
+                'scheduled' => $r[4],
+                'drivers' => $r[5],
+            ], $rows, array_keys($rows)),
+            'signals' => ['Patient census (EMR)', 'Theatre bookings', 'Public holidays', 'Last 2 years of history'],
+            'options' => [
+                ['id' => 'a', 'name' => 'Agency cover', 'cost' => 652000, 'gaps' => 0, 'overtime' => 0, 'fatigue' => 'Low', 'summary' => 'Book 4 agency shifts for 24–25 Dec'],
+                ['id' => 'b', 'name' => 'Overtime and swaps', 'cost' => 618000, 'gaps' => 0, 'overtime' => 22, 'fatigue' => 'Medium', 'summary' => 'Offer overtime to rested staff, move Tom off nights', 'recommended' => true],
+                ['id' => 'c', 'name' => 'Leave as is', 'cost' => 590000, 'gaps' => 5, 'overtime' => 0, 'fatigue' => 'High', 'summary' => 'Below minimum on 24 and 25 Dec'],
+            ],
+        ];
+    }
+
+    /**
+     * Custom rules written in the when / if / then builder.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function customRules(): array
+    {
+        return [
+            ['id' => 1, 'when' => 'shift ends after', 'whenValue' => '22:00', 'if' => 'role is', 'ifValue' => 'Registered Nurse', 'action' => 'pay premium', 'actionValue' => '1.25×', 'enabled' => true],
+            ['id' => 2, 'when' => 'shift ends after', 'whenValue' => '22:00', 'if' => 'role is', 'ifValue' => 'Registered Nurse', 'action' => 'require rest', 'actionValue' => '11 h', 'enabled' => true],
+            ['id' => 3, 'when' => 'overtime exceeds', 'whenValue' => '4 h a week', 'if' => 'employee type is', 'ifValue' => 'Permanent', 'action' => 'need approval from', 'actionValue' => 'Site manager', 'enabled' => true],
+            ['id' => 4, 'when' => 'leave is requested', 'whenValue' => '20–31 Dec', 'if' => 'cover drops below', 'ifValue' => '9 nurses', 'action' => 'need approval from', 'actionValue' => 'HR', 'enabled' => false],
+        ];
+    }
 }

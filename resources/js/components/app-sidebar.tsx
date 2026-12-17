@@ -6,6 +6,7 @@ import {
     CalendarRange,
     History,
     Plug,
+    TrendingUp,
     Scissors,
     ChartNoAxesColumnIncreasing,
     Clock,
@@ -38,6 +39,7 @@ import {
     pay,
     people,
     rules,
+    forecast,
     schedule,
     services,
     tenants,
@@ -59,6 +61,12 @@ export function AppSidebar() {
             href: schedule(),
             icon: CalendarDays,
             ability: 'schedule',
+        },
+        {
+            title: 'Forecast',
+            href: forecast(),
+            icon: TrendingUp,
+            ability: 'forecast',
         },
         {
             title: isSelfService ? 'Clock in & hours' : 'Time & attendance',

@@ -28,24 +28,27 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { switchIndustry } from '@/components/workforce/industry-switcher';
 import { PageHeader } from '@/components/workforce/page-header';
+import { RuleBuilder } from '@/components/workforce/rule-builder';
 import { StatusBadge } from '@/components/workforce/status-badge';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { hours } from '@/lib/format';
 import { shiftStyles } from '@/lib/roster';
 import { cn } from '@/lib/utils';
 import { rules as rulesRoute } from '@/routes';
-import type { Rule, RuleGroup, ShiftType } from '@/types';
+import type { CustomRule, Rule, RuleGroup, ShiftType } from '@/types';
 
 type Props = {
     groups: RuleGroup[];
     shiftTypes: ShiftType[];
     shiftPremiums: Record<string, number>;
+    customRules: CustomRule[];
 };
 
 export default function Rules({
     groups: initial,
     shiftTypes,
     shiftPremiums,
+    customRules,
 }: Props) {
     const { can, template, industry, industries } = useWorkspace();
     const editable = can('rules.edit');
@@ -102,6 +105,7 @@ export default function Rules({
                 <Tabs defaultValue="rules" className="gap-4">
                     <TabsList>
                         <TabsTrigger value="rules">Rules</TabsTrigger>
+                        <TabsTrigger value="builder">Custom rules</TabsTrigger>
                         <TabsTrigger value="shifts">Shift types</TabsTrigger>
                         <TabsTrigger value="templates">Templates</TabsTrigger>
                     </TabsList>
@@ -193,6 +197,13 @@ export default function Rules({
                                 </CardContent>
                             </Card>
                         ))}
+                    </TabsContent>
+
+                    <TabsContent value="builder">
+                        <RuleBuilder
+                            initial={customRules}
+                            editable={editable}
+                        />
                     </TabsContent>
 
                     <TabsContent value="shifts">

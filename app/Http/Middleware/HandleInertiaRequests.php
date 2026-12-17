@@ -2,6 +2,9 @@
 
 namespace App\Http\Middleware;
 
+use App\Workforce\CurrentRole;
+use App\Workforce\Demo\HealthcareDemo;
+use App\Workforce\Role;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -40,6 +43,12 @@ class HandleInertiaRequests extends Middleware
             'name' => config('app.name'),
             'auth' => [
                 'user' => $request->user(),
+            ],
+            'workspace' => fn () => [
+                ...app(HealthcareDemo::class)->workspace(),
+                'role' => CurrentRole::resolve($request)->toArray(),
+                'abilities' => CurrentRole::resolve($request)->abilities(),
+                'roles' => array_map(fn (Role $role) => $role->toArray(), Role::cases()),
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];

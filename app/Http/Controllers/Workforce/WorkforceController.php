@@ -1,0 +1,183 @@
+<?php
+
+namespace App\Http\Controllers\Workforce;
+
+use App\Http\Controllers\Controller;
+use App\Workforce\CurrentRole;
+use App\Workforce\Demo\HealthcareDemo;
+use App\Workforce\Role;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response;
+
+/**
+ * Serves the MVP screens from mock data. Each action filters what it returns
+ * by the current role's scope, the same way the real API will.
+ */
+class WorkforceController extends Controller
+{
+    public function __construct(private HealthcareDemo $demo) {}
+
+    public function dashboard(Request $request): Response
+    {
+        $role = CurrentRole::resolve($request);
+        $selfId = $this->selfId($role);
+
+        return Inertia::render('dashboard', [
+            'employees' => $this->employeesFor($role),
+            'shiftTypes' => $this->demo->shiftTypes(),
+            'roster' => $this->rosterFor($role),
+            'attendance' => $this->scopeRows($role, $this->demo->attendanceToday()),
+            'insights' => $role->can('schedule.edit') ? $this->demo->insights() : [],
+            'leave' => $this->leaveFor($role),
+            'self' => $selfId ? $this->demo->selfService($selfId) : null,
+        ]);
+    }
+
+    public function schedule(Request $request): Response
+    {
+        $role = CurrentRole::resolve($request);
+
+        return Inertia::render('schedule/index', [
+            'employees' => $this->employeesFor($role, includeTeam: true),
+            'shiftTypes' => $this->demo->shiftTypes(),
+            'roster' => $this->rosterFor($role),
+            'insights' => $role->can('schedule.edit') ? $this->demo->insights() : [],
+            'selfId' => $this->selfId($role),
+        ]);
+    }
+
+    public function attendance(Request $request): Response
+    {
+        $role = CurrentRole::resolve($request);
+        $selfId = $this->selfId($role);
+
+        return Inertia::render('attendance/index', [
+            'employees' => $this->employeesFor($role),
+            'attendance' => $this->scopeRows($role, $this->demo->attendanceToday()),
+            'timesheets' => $this->scopeRows($role, $this->demo->timesheets()),
+            'self' => $selfId ? $this->demo->selfService($selfId) : null,
+            'shiftTypes' => $this->demo->shiftTypes(),
+            'roster' => $this->rosterFor($role),
+        ]);
+    }
+
+    public function leave(Request $request): Response
+    {
+        $role = CurrentRole::resolve($request);
+
+        return Inertia::render('leave/index', [
+            'employees' => $this->employeesFor($role, includeTeam: true),
+            'leave' => $this->leaveFor($role),
+        ]);
+    }
+
+    public function people(Request $request): Response
+    {
+        $role = CurrentRole::resolve($request);
+
+        return Inertia::render('people/index', [
+            'employees' => $this->employeesFor($role),
+            'timesheets' => $this->demo->timesheets(),
+        ]);
+    }
+
+    private function selfId(Role $role): ?int
+    {
+        return match ($role) {
+            Role::Employee => HealthcareDemo::SELF_EMPLOYEE_ID,
+            Role::Contractor => HealthcareDemo::SELF_CONTRACTOR_ID,
+            default => null,
+        };
+    }
+
+    /**
+     * Self-service roles get their own record only, unless the screen needs
+     * colleagues' names (a team roster shows who you work with, not their pay).
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function employeesFor(Role $role, bool $includeTeam = false): array
+    {
+        $employees = $this->demo->employees();
+
+        if ($role === Role::PlatformAdmin) {
+            return [];
+        }
+
+        if (! $role->isSelfService()) {
+            return $employees;
+        }
+
+        $selfId = $this->selfId($role);
+
+        return array_values(array_filter(array_map(function (array $e) use ($selfId, $includeTeam) {
+            if ($e['id'] === $selfId) {
+                return $e;
+            }
+
+            return $includeTeam
+                ? ['id' => $e['id'], 'name' => $e['name'], 'role' => $e['role'], 'group' => $e['group'], 'grade' => $e['grade'], 'rate' => 0, 'contractHours' => 0, 'type' => $e['type'], 'phone' => null, 'certifications' => [], 'lastLeaveDaysAgo' => null]
+                : null;
+        }, $employees)));
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function rosterFor(Role $role): array
+    {
+        $roster = $this->demo->roster();
+
+        if ($role === Role::PlatformAdmin) {
+            return [...$roster, 'shifts' => [], 'absences' => []];
+        }
+
+        if ($role === Role::Contractor) {
+            $roster['shifts'] = array_values(array_filter($roster['shifts'], fn ($s) => $s['employeeId'] === HealthcareDemo::SELF_CONTRACTOR_ID));
+            $roster['absences'] = [];
+        }
+
+        if ($role->isSelfService()) {
+            // Colleagues' absence reasons are private; keep only your own.
+            $roster['absences'] = array_values(array_filter($roster['absences'], fn ($a) => $a['employeeId'] === $this->selfId($role)));
+        }
+
+        return $roster;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function leaveFor(Role $role): array
+    {
+        $leave = $this->demo->leave();
+
+        if ($role === Role::PlatformAdmin) {
+            return [...$leave, 'requests' => []];
+        }
+
+        if ($role->isSelfService()) {
+            $leave['requests'] = array_values(array_filter($leave['requests'], fn ($r) => $r['employeeId'] === $this->selfId($role)));
+        }
+
+        return $leave;
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $rows
+     * @return list<array<string, mixed>>
+     */
+    private function scopeRows(Role $role, array $rows): array
+    {
+        if ($role === Role::PlatformAdmin) {
+            return [];
+        }
+
+        if (! $role->isSelfService()) {
+            return $rows;
+        }
+
+        return array_values(array_filter($rows, fn ($r) => $r['employeeId'] === $this->selfId($role)));
+    }
+}

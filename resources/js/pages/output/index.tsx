@@ -33,16 +33,18 @@ import { PageHeader } from '@/components/workforce/page-header';
 import { Person } from '@/components/workforce/person';
 import { StatCard } from '@/components/workforce/stat-card';
 import { StatusBadge } from '@/components/workforce/status-badge';
+import { useWorkspace } from '@/hooks/use-workspace';
 import { output as outputRoute } from '@/routes';
 import type { Employee, OutputData } from '@/types';
 
 type Props = { employees: Employee[]; output: OutputData };
 
 const chartConfig = {
-    chppd: { label: 'Care hours per patient', color: 'var(--chart-1)' },
+    chppd: { label: 'Per unit', color: 'var(--chart-1)' },
 } satisfies ChartConfig;
 
 export default function Output({ employees, output }: Props) {
+    const { t } = useWorkspace();
     const { days, people, targetChppd } = output;
     const patientDays = days.reduce((s, d) => s + d.patients, 0);
     const careHours = days.reduce((s, d) => s + d.careHours, 0);
@@ -74,19 +76,19 @@ export default function Output({ employees, output }: Props) {
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
                     <StatCard
-                        label="Care hours per patient"
+                        label={t('Care hours per patient')}
                         value={chppd.toFixed(1)}
                         hint={`target ${targetChppd.toFixed(1)}`}
                         icon={HeartPulse}
                         tone={chppd >= targetChppd ? 'good' : 'warn'}
                     />
                     <StatCard
-                        label="Patient days"
+                        label={t('Patient days')}
                         value={patientDays}
                         icon={Activity}
                     />
                     <StatCard
-                        label="Care tasks logged"
+                        label={t('Care tasks')}
                         value={tasks.toLocaleString()}
                         hint={`${Math.round(tasks / days.length)} a day`}
                         icon={ClipboardCheck}
@@ -101,7 +103,9 @@ export default function Output({ employees, output }: Props) {
 
                 <Card>
                     <CardHeader>
-                        <CardTitle>Care hours per patient, by day</CardTitle>
+                        <CardTitle>
+                            {t('Care hours per patient, by day')}
+                        </CardTitle>
                         <CardAction className="text-xs text-muted-foreground">
                             Dashed line is the target
                         </CardAction>
@@ -162,7 +166,7 @@ export default function Output({ employees, output }: Props) {
                                     Shifts
                                 </TableHead>
                                 <TableHead className="text-end">
-                                    Patients
+                                    {t('Patients')}
                                 </TableHead>
                                 <TableHead className="w-56">
                                     Tasks per shift

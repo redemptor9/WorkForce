@@ -147,14 +147,6 @@ class ModulesDemo
                     ['id' => 'min-nurses', 'name' => 'Nurses on the ward', 'value' => 9, 'unit' => 'min', 'severity' => 'block', 'enabled' => true, 'source' => 'Ward policy'],
                 ]],
             ],
-            'templates' => [
-                ['id' => 'healthcare', 'name' => 'Healthcare', 'active' => true, 'summary' => 'Wards, 12 h shifts, licences, patient ratios', 'terms' => ['Ward', 'Shift', 'Patient']],
-                ['id' => 'retail', 'name' => 'Retail', 'active' => false, 'summary' => 'Stores, footfall forecasts, sales commission', 'terms' => ['Store', 'Shift', 'Customer']],
-                ['id' => 'manufacturing', 'name' => 'Manufacturing', 'active' => false, 'summary' => 'Lines, rotating crews, units per hour', 'terms' => ['Line', 'Crew', 'Unit']],
-                ['id' => 'hospitality', 'name' => 'Hospitality', 'active' => false, 'summary' => 'Outlets, split shifts, covers and tips', 'terms' => ['Outlet', 'Shift', 'Cover']],
-                ['id' => 'security', 'name' => 'Security', 'active' => false, 'summary' => 'Sites, guard posts, patrol checkpoints', 'terms' => ['Site', 'Post', 'Patrol']],
-                ['id' => 'field', 'name' => 'Field services', 'active' => false, 'summary' => 'Routes, jobs, travel time and visits', 'terms' => ['Region', 'Route', 'Job']],
-            ],
             'shiftPremiums' => ['D' => 0, 'N' => 25, 'E' => 0, 'C' => 0],
         ];
     }

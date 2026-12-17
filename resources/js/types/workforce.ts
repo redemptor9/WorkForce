@@ -23,6 +23,16 @@ export type Workspace = {
     role: RoleInfo;
     abilities: string[];
     roles: RoleInfo[];
+    industry: IndustryInfo;
+    industries: IndustryInfo[];
+    vocabulary: Record<string, string>;
+};
+
+export type IndustryInfo = {
+    value: string;
+    label: string;
+    summary: string;
+    output: string;
 };
 
 export type Certification = { name: string; expires: string };
@@ -249,11 +259,3 @@ export type Rule = {
 };
 
 export type RuleGroup = { name: string; rules: Rule[] };
-
-export type IndustryTemplate = {
-    id: string;
-    name: string;
-    active: boolean;
-    summary: string;
-    terms: string[];
-};

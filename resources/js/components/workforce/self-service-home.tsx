@@ -52,7 +52,7 @@ export function SelfServiceHome({
     leave: LeaveData;
     self: SelfService;
 }) {
-    const { today, can, role } = useWorkspace();
+    const { today, can, role, team, site } = useWorkspace();
     const me = employees.find((e) => e.id === self.employeeId);
     const types = typeMap(shiftTypes);
     const mine = roster.shifts.filter((s) => s.employeeId === self.employeeId);
@@ -103,7 +103,8 @@ export function SelfServiceHome({
                     <CardContent className="flex flex-col gap-3">
                         <div className="flex items-center gap-2 text-sm text-muted-foreground">
                             <MapPin className="size-4" aria-hidden />
-                            Ward 4B, Riverside Main · inside geofence
+                            {team.split(' · ')[0]}, {site.split(',')[0]} ·
+                            inside geofence
                         </div>
                         {clockedIn && (
                             <div className="flex items-center gap-2 rounded-lg bg-success/10 px-3 py-2 text-sm text-success">

@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import {
     Card,
+    CardAction,
     CardContent,
     CardDescription,
     CardHeader,
@@ -25,6 +26,7 @@ import {
     TableRow,
 } from '@/components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { switchIndustry } from '@/components/workforce/industry-switcher';
 import { PageHeader } from '@/components/workforce/page-header';
 import { StatusBadge } from '@/components/workforce/status-badge';
 import { useWorkspace } from '@/hooks/use-workspace';
@@ -32,22 +34,20 @@ import { hours } from '@/lib/format';
 import { shiftStyles } from '@/lib/roster';
 import { cn } from '@/lib/utils';
 import { rules as rulesRoute } from '@/routes';
-import type { IndustryTemplate, Rule, RuleGroup, ShiftType } from '@/types';
+import type { Rule, RuleGroup, ShiftType } from '@/types';
 
 type Props = {
     groups: RuleGroup[];
-    templates: IndustryTemplate[];
     shiftTypes: ShiftType[];
     shiftPremiums: Record<string, number>;
 };
 
 export default function Rules({
     groups: initial,
-    templates,
     shiftTypes,
     shiftPremiums,
 }: Props) {
-    const { can, template } = useWorkspace();
+    const { can, template, industry, industries } = useWorkspace();
     const editable = can('rules.edit');
     const [saved, setSaved] = useState(initial);
     const [groups, setGroups] = useState(initial);
@@ -247,39 +247,50 @@ export default function Rules({
                         value="templates"
                         className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3"
                     >
-                        {templates.map((t) => (
-                            <Card
-                                key={t.id}
-                                className={cn(
-                                    t.active && 'ring-2 ring-primary',
-                                )}
-                            >
-                                <CardHeader>
-                                    <CardTitle className="flex items-center gap-2">
-                                        {t.name}
-                                        {t.active && (
-                                            <StatusBadge tone="success">
-                                                <Check />
-                                                In use
-                                            </StatusBadge>
-                                        )}
-                                    </CardTitle>
-                                    <CardDescription>
-                                        {t.summary}
-                                    </CardDescription>
-                                </CardHeader>
-                                <CardContent className="flex flex-wrap gap-1.5">
-                                    {t.terms.map((term) => (
-                                        <span
-                                            key={term}
-                                            className="rounded-md bg-muted px-2 py-0.5 text-xs text-muted-foreground"
-                                        >
-                                            {term}
-                                        </span>
-                                    ))}
-                                </CardContent>
-                            </Card>
-                        ))}
+                        {industries.map((i) => {
+                            const active = i.value === industry.value;
+
+                            return (
+                                <Card
+                                    key={i.value}
+                                    className={cn(
+                                        active && 'ring-2 ring-primary',
+                                    )}
+                                >
+                                    <CardHeader>
+                                        <CardTitle>{i.label}</CardTitle>
+                                        <CardDescription>
+                                            {i.summary}
+                                        </CardDescription>
+                                        <CardAction>
+                                            {active ? (
+                                                <StatusBadge tone="success">
+                                                    <Check />
+                                                    In use
+                                                </StatusBadge>
+                                            ) : (
+                                                can('industry.switch') && (
+                                                    <Button
+                                                        size="xs"
+                                                        variant="outline"
+                                                        onClick={() =>
+                                                            switchIndustry(
+                                                                i.value,
+                                                            )
+                                                        }
+                                                    >
+                                                        Use
+                                                    </Button>
+                                                )
+                                            )}
+                                        </CardAction>
+                                    </CardHeader>
+                                    <CardContent className="text-xs text-muted-foreground">
+                                        Measures: {i.output}
+                                    </CardContent>
+                                </Card>
+                            );
+                        })}
                     </TabsContent>
                 </Tabs>
             </div>

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Workforce\DemoIndustryController;
 use App\Http\Controllers\Workforce\DemoRoleController;
 use App\Http\Controllers\Workforce\WorkforceController;
 use App\Http\Middleware\EnsureRoleCan;
@@ -35,6 +36,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->middleware(EnsureRoleCan::class.':rules')->name('rules');
 
     Route::post('demo/role', DemoRoleController::class)->name('demo.role');
+    Route::post('demo/industry', DemoIndustryController::class)->name('demo.industry');
 });
 
 require __DIR__.'/settings.php';

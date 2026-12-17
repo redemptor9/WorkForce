@@ -176,6 +176,7 @@ function RequestList({
     canApprove: boolean;
     onStatus: (id: number, status: LeaveRequest['status']) => void;
 }) {
+    const { t } = useWorkspace();
     const byId = new Map(employees.map((e) => [e.id, e]));
     const nurses = useMemo(
         () =>
@@ -246,7 +247,8 @@ function RequestList({
                             <div className="mt-0.5 text-muted-foreground">
                                 {plan.delay.map((d) => (
                                     <span key={d.r.id}>
-                                        Otherwise {d.count}/{nurses.size} nurses
+                                        Otherwise {d.count}/{nurses.size}{' '}
+                                        {t('nurses')}
                                         on{' '}
                                         {formatDate(d.date, {
                                             weekday: 'short',
@@ -331,7 +333,7 @@ function RequestList({
                                 isNurse && (
                                     <div className="flex flex-col gap-2 rounded-lg bg-muted/50 p-3">
                                         <div className="text-xs font-medium text-muted-foreground">
-                                            Nurses if approved · min{' '}
+                                            {t('Nurses')} if approved · min{' '}
                                             {leave.minimumCover}
                                         </div>
                                         <div className="flex flex-wrap gap-1.5">
@@ -437,7 +439,7 @@ function TeamCalendar({
     employees: Employee[];
     leave: LeaveData;
 }) {
-    const { today } = useWorkspace();
+    const { today, t } = useWorkspace();
     const start = addDays(today, -((parseDate(today).getDay() + 6) % 7));
     const days = datesIn(start, addDays(start, 27));
     const nurses = new Set(
@@ -532,7 +534,7 @@ function TeamCalendar({
                     <tfoot>
                         <tr className="border-t bg-muted/30">
                             <td className="sticky start-0 bg-muted/30 px-3 py-1.5 text-muted-foreground">
-                                Nurses available
+                                {t('Nurses')} available
                             </td>
                             {days.map((d) => {
                                 const n = available(d, requests, nurses);

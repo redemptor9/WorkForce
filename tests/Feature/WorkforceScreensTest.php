@@ -81,7 +81,7 @@ class WorkforceScreensTest extends TestCase
             ->has('insights', 4)
         );
 
-        foreach (['schedule', 'attendance', 'leave', 'people', 'output', 'pay', 'messages', 'rules'] as $route) {
+        foreach (['schedule', 'attendance', 'leave', 'people', 'output', 'pay', 'messages', 'rules', 'tenants', 'audit', 'integrations'] as $route) {
             $this->get(route($route))->assertOk();
         }
     }
@@ -106,6 +106,8 @@ class WorkforceScreensTest extends TestCase
         $this->actingAsRole('team_lead');
 
         $this->post(route('demo.industry'), ['industry' => 'retail'])->assertForbidden();
+        $this->get(route('tenants'))->assertForbidden();
+        $this->get(route('audit'))->assertForbidden();
     }
 
     public function test_team_lead_opens_the_second_wave_modules(): void

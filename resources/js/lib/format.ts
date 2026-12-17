@@ -5,6 +5,10 @@ export function money(value: number): string {
 }
 
 export function compactMoney(value: number): string {
+    if (Math.abs(value) >= 1_000_000) {
+        return `KES ${(value / 1_000_000).toFixed(1)}M`;
+    }
+
     if (Math.abs(value) >= 1000) {
         return `KES ${(value / 1000).toFixed(value >= 100000 ? 0 : 1)}k`;
     }

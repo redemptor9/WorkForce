@@ -259,3 +259,38 @@ export type Rule = {
 };
 
 export type RuleGroup = { name: string; rules: Rule[] };
+
+export type Tenant = {
+    id: number;
+    name: string;
+    industry: string;
+    tier: string;
+    country: string;
+    employees: number;
+    sites: number;
+    plan: string;
+    mrr: number;
+    status: 'active' | 'trial' | 'past_due';
+    since: string;
+};
+
+export type AuditEvent = {
+    id: number;
+    at: string;
+    actor: string;
+    category: string;
+    action: string;
+    entity: string;
+    before: string | null;
+    after: string | null;
+    reason: string | null;
+    ai: boolean;
+};
+
+export type Integration = {
+    id: string;
+    name: string;
+    category: string;
+    summary: string;
+    connected: boolean;
+};

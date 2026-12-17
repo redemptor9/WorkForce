@@ -35,6 +35,15 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('rules', [WorkforceController::class, 'rules'])
         ->middleware(EnsureRoleCan::class.':rules')->name('rules');
 
+    Route::get('tenants', [WorkforceController::class, 'tenants'])
+        ->middleware(EnsureRoleCan::class.':tenants')->name('tenants');
+
+    Route::get('audit', [WorkforceController::class, 'audit'])
+        ->middleware(EnsureRoleCan::class.':audit')->name('audit');
+
+    Route::get('integrations', [WorkforceController::class, 'integrations'])
+        ->middleware(EnsureRoleCan::class.':integrations')->name('integrations');
+
     Route::post('demo/role', DemoRoleController::class)->name('demo.role');
     Route::post('demo/industry', DemoIndustryController::class)->name('demo.industry');
 });

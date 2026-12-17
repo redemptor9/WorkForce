@@ -2,7 +2,10 @@ import { Link } from '@inertiajs/react';
 import {
     BadgeDollarSign,
     CalendarDays,
+    Building,
     CalendarRange,
+    History,
+    Plug,
     ChartNoAxesColumnIncreasing,
     Clock,
     LayoutGrid,
@@ -26,6 +29,8 @@ import { useWorkspace } from '@/hooks/use-workspace';
 import {
     attendance,
     dashboard,
+    audit,
+    integrations,
     leave,
     messages,
     output,
@@ -33,6 +38,7 @@ import {
     people,
     rules,
     schedule,
+    tenants,
 } from '@/routes';
 import type { NavItem } from '@/types';
 
@@ -97,6 +103,27 @@ export function AppSidebar() {
             icon: SlidersHorizontal,
             ability: 'rules',
         },
+        {
+            title: 'Integrations',
+            href: integrations(),
+            icon: Plug,
+            ability: 'integrations',
+        },
+        {
+            title: 'Audit log',
+            href: audit(),
+            icon: History,
+            ability: 'audit',
+        },
+    ];
+
+    const platform: (NavItem & { ability: string })[] = [
+        {
+            title: 'Tenants',
+            href: tenants(),
+            icon: Building,
+            ability: 'tenants',
+        },
     ];
 
     return (
@@ -137,6 +164,10 @@ export function AppSidebar() {
                         <NavMain
                             label="Manage"
                             items={more.filter((i) => can(i.ability))}
+                        />
+                        <NavMain
+                            label="Platform"
+                            items={platform.filter((i) => can(i.ability))}
                         />
                     </>
                 )}

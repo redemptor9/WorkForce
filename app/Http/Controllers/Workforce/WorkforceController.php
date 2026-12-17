@@ -7,6 +7,7 @@ use App\Workforce\CurrentIndustry;
 use App\Workforce\CurrentRole;
 use App\Workforce\Demo\HealthcareDemo;
 use App\Workforce\Demo\ModulesDemo;
+use App\Workforce\Demo\PlatformDemo;
 use App\Workforce\Role;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -18,7 +19,11 @@ use Inertia\Response;
  */
 class WorkforceController extends Controller
 {
-    public function __construct(private HealthcareDemo $demo, private ModulesDemo $modules) {}
+    public function __construct(
+        private HealthcareDemo $demo,
+        private ModulesDemo $modules,
+        private PlatformDemo $platform,
+    ) {}
 
     public function dashboard(Request $request): Response
     {
@@ -118,6 +123,22 @@ class WorkforceController extends Controller
             'shiftTypes' => $this->demo->shiftTypes(),
             ...$this->modules->rules(),
         ]);
+    }
+
+    /** Tenants are real company names, so this page is not translated. */
+    public function tenants(): Response
+    {
+        return Inertia::render('tenants/index', ['tenants' => $this->platform->tenants()]);
+    }
+
+    public function audit(Request $request): Response
+    {
+        return $this->page($request, 'audit/index', ['events' => $this->platform->audit()]);
+    }
+
+    public function integrations(Request $request): Response
+    {
+        return $this->page($request, 'integrations/index', ['integrations' => $this->platform->integrations()]);
     }
 
     /**

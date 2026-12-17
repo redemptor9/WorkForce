@@ -256,7 +256,7 @@ class HealthcareDemo
 
         $period = $this->weekStart->subWeek();
 
-        return array_map(fn (array $r) => [
+        return array_values(array_map(fn (array $r) => [
             'employeeId' => $r[0],
             'period' => $period->format('j M').' – '.$period->addDays(6)->format('j M'),
             'scheduled' => $r[1],
@@ -266,7 +266,7 @@ class HealthcareDemo
             'weekendHours' => $r[5],
             'exceptions' => $r[6],
             'status' => $r[7],
-        ], $rows);
+        ], $rows));
     }
 
     /**

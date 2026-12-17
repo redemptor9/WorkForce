@@ -69,7 +69,7 @@ export default function Schedule({
     roster,
     selfId,
 }: Props) {
-    const { can, role, isSelfService } = useWorkspace();
+    const { can, role, isSelfService, t, team } = useWorkspace();
     const editable = can('schedule.edit');
     const [shifts, setShifts] = useState<Shift[]>(roster.shifts);
     const [selected, setSelected] = useState<string | null>(null);
@@ -209,7 +209,11 @@ export default function Schedule({
             <Head title="Schedule" />
             <div className="flex min-w-0 flex-1 flex-col gap-4 p-4 md:p-6">
                 <PageHeader
-                    title={isSelfService ? 'My shifts' : 'Ward 4B roster'}
+                    title={
+                        isSelfService
+                            ? 'My shifts'
+                            : `${team.split(' · ')[0]} roster`
+                    }
                     description={
                         <span className="inline-flex items-center gap-2">
                             <Button
@@ -345,7 +349,7 @@ export default function Schedule({
                                                 {d.label} {d.dayOfMonth}
                                             </div>
                                             <div className="font-normal tabular-nums">
-                                                {d.census} patients
+                                                {t(`${d.census} patients`)}
                                             </div>
                                         </th>
                                     ))}
@@ -367,7 +371,7 @@ export default function Schedule({
                                                 colSpan={8}
                                                 className="border-t bg-muted/20 px-3 py-1.5 text-xs font-medium text-muted-foreground"
                                             >
-                                                {group.label}
+                                                {t(group.label)}
                                             </td>
                                         </tr>
                                         {rows.map((e) => {
@@ -553,7 +557,7 @@ export default function Schedule({
                                         (slot) => (
                                             <tr key={slot}>
                                                 <td className="sticky start-0 bg-muted/30 px-3 py-1 text-xs whitespace-nowrap text-muted-foreground">
-                                                    {slotLabels[slot]}
+                                                    {t(slotLabels[slot])}
                                                 </td>
                                                 {roster.days.map((d) => {
                                                     const c = cells.find(

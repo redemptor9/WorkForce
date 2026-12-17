@@ -1,3 +1,4 @@
+import { useWorkspace } from '@/hooks/use-workspace';
 import { ArrowLeftRight, Info, ShieldCheck, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -48,6 +49,7 @@ export function ShiftSheet({
     onChange: (patch: Partial<Shift>) => void;
     onRemove: () => void;
 }) {
+    const { team, template } = useWorkspace();
     const types = typeMap(shiftTypes);
     const employee = employees.find((e) => e.id === shift?.employeeId);
     const type = shift ? types[shift.type] : null;
@@ -66,7 +68,7 @@ export function ShiftSheet({
                                 })}
                             </SheetTitle>
                             <SheetDescription>
-                                Ward 4B ·{' '}
+                                {team} ·{' '}
                                 {shift.status === 'draft'
                                     ? 'Draft'
                                     : 'Published, read by staff'}
@@ -199,8 +201,8 @@ export function ShiftSheet({
                                 </h3>
                                 <ul className="flex flex-col gap-1 border-s-2 border-primary/30 ps-3 text-sm text-muted-foreground">
                                     <li>
-                                        Pattern: 2 days, 2 nights, 3 off
-                                        (Healthcare template)
+                                        Pattern: 2 days, 2 nights, 3 off (
+                                        {template} template)
                                     </li>
                                     <li>
                                         {employee?.grade} counts towards the 1:

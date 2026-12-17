@@ -2,7 +2,12 @@ import { Link } from '@inertiajs/react';
 import {
     BadgeDollarSign,
     CalendarDays,
+    Building,
     CalendarRange,
+    History,
+    Plug,
+    TrendingUp,
+    Scissors,
     ChartNoAxesColumnIncreasing,
     Clock,
     LayoutGrid,
@@ -17,25 +22,29 @@ import {
     Sidebar,
     SidebarContent,
     SidebarFooter,
-    SidebarGroup,
-    SidebarGroupLabel,
     SidebarHeader,
     SidebarMenu,
-    SidebarMenuBadge,
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { useWorkspace } from '@/hooks/use-workspace';
-import { attendance, dashboard, leave, people, schedule } from '@/routes';
+import {
+    attendance,
+    dashboard,
+    audit,
+    integrations,
+    leave,
+    messages,
+    output,
+    pay,
+    people,
+    rules,
+    forecast,
+    schedule,
+    services,
+    tenants,
+} from '@/routes';
 import type { NavItem } from '@/types';
-
-/** Modules on the roadmap, shown so the shape of the product is visible. */
-const upcoming = [
-    { title: 'Output', icon: ChartNoAxesColumnIncreasing },
-    { title: 'Pay & commission', icon: BadgeDollarSign },
-    { title: 'Messages', icon: MessageSquareText },
-    { title: 'Rules & templates', icon: SlidersHorizontal },
-];
 
 export function AppSidebar() {
     const { can, isSelfService, organisation } = useWorkspace();
@@ -54,6 +63,12 @@ export function AppSidebar() {
             ability: 'schedule',
         },
         {
+            title: 'Forecast',
+            href: forecast(),
+            icon: TrendingUp,
+            ability: 'forecast',
+        },
+        {
             title: isSelfService ? 'Clock in & hours' : 'Time & attendance',
             href: attendance(),
             icon: Clock,
@@ -70,6 +85,60 @@ export function AppSidebar() {
             href: people(),
             icon: Users,
             ability: 'people',
+        },
+    ];
+
+    const more: (NavItem & { ability: string })[] = [
+        {
+            title: 'Output',
+            href: output(),
+            icon: ChartNoAxesColumnIncreasing,
+            ability: 'output',
+        },
+        {
+            title: isSelfService ? 'My services' : 'Services & sales',
+            href: services(),
+            icon: Scissors,
+            ability: 'services',
+        },
+        {
+            title: 'Pay & commission',
+            href: pay(),
+            icon: BadgeDollarSign,
+            ability: 'pay',
+        },
+        {
+            title: 'Messages',
+            href: messages(),
+            icon: MessageSquareText,
+            ability: 'messages',
+        },
+        {
+            title: 'Rules & templates',
+            href: rules(),
+            icon: SlidersHorizontal,
+            ability: 'rules',
+        },
+        {
+            title: 'Integrations',
+            href: integrations(),
+            icon: Plug,
+            ability: 'integrations',
+        },
+        {
+            title: 'Audit log',
+            href: audit(),
+            icon: History,
+            ability: 'audit',
+        },
+    ];
+
+    const platform: (NavItem & { ability: string })[] = [
+        {
+            title: 'Tenants',
+            href: tenants(),
+            icon: Building,
+            ability: 'tenants',
         },
     ];
 
@@ -99,32 +168,24 @@ export function AppSidebar() {
             </SidebarHeader>
 
             <SidebarContent>
-                <NavMain items={items.filter((i) => can(i.ability))} />
-
-                {!isSelfService && (
-                    <SidebarGroup className="px-2 py-0">
-                        <SidebarGroupLabel>Coming next</SidebarGroupLabel>
-                        <SidebarMenu>
-                            {upcoming.map((item) => (
-                                <SidebarMenuItem key={item.title}>
-                                    <SidebarMenuButton
-                                        disabled
-                                        aria-disabled
-                                        tooltip={{
-                                            children: `${item.title} (coming next)`,
-                                        }}
-                                        className="opacity-60"
-                                    >
-                                        <item.icon />
-                                        <span>{item.title}</span>
-                                    </SidebarMenuButton>
-                                    <SidebarMenuBadge className="text-[10px] text-muted-foreground">
-                                        Soon
-                                    </SidebarMenuBadge>
-                                </SidebarMenuItem>
-                            ))}
-                        </SidebarMenu>
-                    </SidebarGroup>
+                {isSelfService ? (
+                    <NavMain
+                        items={[...items, ...more].filter((i) =>
+                            can(i.ability),
+                        )}
+                    />
+                ) : (
+                    <>
+                        <NavMain items={items.filter((i) => can(i.ability))} />
+                        <NavMain
+                            label="Manage"
+                            items={more.filter((i) => can(i.ability))}
+                        />
+                        <NavMain
+                            label="Platform"
+                            items={platform.filter((i) => can(i.ability))}
+                        />
+                    </>
                 )}
             </SidebarContent>
 

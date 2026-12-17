@@ -17,10 +17,17 @@ enum Role: string
     case Contractor = 'contractor';
     case Auditor = 'auditor';
 
+    /** Every ability in the product. The super admin holds all of them. */
+    public const ALL = [
+        'dashboard', 'schedule', 'schedule.edit', 'attendance', 'attendance.approve', 'leave', 'leave.approve', 'people',
+        'output', 'pay', 'pay.export', 'messages', 'rules', 'rules.edit', 'services', 'forecast', 'audit', 'integrations',
+        'industry.switch', 'tenants',
+    ];
+
     public function label(): string
     {
         return match ($this) {
-            self::PlatformAdmin => 'Platform super admin',
+            self::PlatformAdmin => 'Super admin',
             self::OrgAdmin => 'Organisation admin',
             self::Hr => 'HR / people ops',
             self::SiteManager => 'Site manager',
@@ -34,7 +41,7 @@ enum Role: string
     public function scope(): string
     {
         return match ($this) {
-            self::PlatformAdmin => 'All tenants, no employee data without a support grant',
+            self::PlatformAdmin => 'Every tenant, role, industry and screen',
             self::OrgAdmin => 'Whole organisation',
             self::Hr => 'All employees',
             self::SiteManager => 'Riverside Main site',
@@ -53,14 +60,14 @@ enum Role: string
     public function abilities(): array
     {
         return match ($this) {
-            self::PlatformAdmin => ['dashboard'],
-            self::OrgAdmin => ['dashboard', 'schedule', 'schedule.edit', 'attendance', 'attendance.approve', 'leave', 'leave.approve', 'people'],
-            self::Hr => ['dashboard', 'schedule', 'attendance', 'attendance.approve', 'leave', 'leave.approve', 'people'],
-            self::SiteManager => ['dashboard', 'schedule', 'schedule.edit', 'attendance', 'attendance.approve', 'leave', 'leave.approve', 'people'],
-            self::TeamLead => ['dashboard', 'schedule', 'schedule.edit', 'attendance', 'attendance.approve', 'leave', 'leave.approve', 'people'],
-            self::Employee => ['dashboard', 'schedule', 'attendance', 'leave'],
-            self::Contractor => ['dashboard', 'schedule', 'attendance'],
-            self::Auditor => ['dashboard', 'schedule', 'attendance', 'leave'],
+            self::PlatformAdmin => self::ALL,
+            self::OrgAdmin => ['dashboard', 'schedule', 'schedule.edit', 'attendance', 'attendance.approve', 'leave', 'leave.approve', 'people', 'output', 'pay', 'pay.export', 'messages', 'rules', 'rules.edit', 'services', 'forecast', 'audit', 'integrations', 'industry.switch'],
+            self::Hr => ['dashboard', 'schedule', 'attendance', 'attendance.approve', 'leave', 'leave.approve', 'people', 'output', 'pay', 'pay.export', 'messages', 'rules', 'rules.edit', 'services', 'audit'],
+            self::SiteManager => ['dashboard', 'schedule', 'schedule.edit', 'attendance', 'attendance.approve', 'leave', 'leave.approve', 'people', 'output', 'pay', 'messages', 'rules', 'rules.edit', 'services', 'forecast'],
+            self::TeamLead => ['dashboard', 'schedule', 'schedule.edit', 'attendance', 'attendance.approve', 'leave', 'leave.approve', 'people', 'output', 'pay', 'messages', 'rules', 'services', 'forecast'],
+            self::Employee => ['dashboard', 'schedule', 'attendance', 'leave', 'messages', 'services'],
+            self::Contractor => ['dashboard', 'schedule', 'attendance', 'messages'],
+            self::Auditor => ['dashboard', 'schedule', 'attendance', 'leave', 'output', 'pay', 'rules', 'services', 'audit'],
         };
     }
 

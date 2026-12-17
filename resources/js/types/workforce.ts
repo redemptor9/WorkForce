@@ -23,6 +23,16 @@ export type Workspace = {
     role: RoleInfo;
     abilities: string[];
     roles: RoleInfo[];
+    industry: IndustryInfo;
+    industries: IndustryInfo[];
+    vocabulary: Record<string, string>;
+};
+
+export type IndustryInfo = {
+    value: string;
+    label: string;
+    summary: string;
+    output: string;
 };
 
 export type Certification = { name: string; expires: string };
@@ -177,4 +187,151 @@ export type SelfService = {
         team: string;
         premium: string;
     }[];
+};
+
+export type OutputDay = {
+    date: string;
+    label: string;
+    patients: number;
+    careHours: number;
+    tasks: number;
+};
+
+export type OutputPerson = {
+    employeeId: number;
+    shifts: number;
+    patients: number;
+    tasks: number;
+    notesOnTime: number;
+    incidents: number;
+};
+
+export type OutputData = {
+    period: string;
+    targetChppd: number;
+    days: OutputDay[];
+    people: OutputPerson[];
+};
+
+export type Incentive = {
+    id: number;
+    name: string;
+    rule: string;
+    budget: number;
+    spent: number;
+    earners: [number, number][];
+};
+
+export type PayData = {
+    period: string;
+    payDate: string;
+    multipliers: { overtime: number; night: number; weekend: number };
+    incentives: Incentive[];
+};
+
+export type Channel = {
+    id: string;
+    name: string;
+    kind: 'announcement' | 'team';
+    members: number;
+    unread: number;
+};
+
+export type Message = {
+    id: number;
+    channel: string;
+    authorId: number | null;
+    author?: string;
+    body: string;
+    at: string;
+    ack?: { required: boolean; done: number; of: number };
+    swap?: { status: 'open' | 'taken' };
+};
+
+export type Rule = {
+    id: string;
+    name: string;
+    value: number | null;
+    unit: string | null;
+    severity: 'block' | 'warn';
+    enabled: boolean;
+    source: string;
+};
+
+export type RuleGroup = { name: string; rules: Rule[] };
+
+export type Tenant = {
+    id: number;
+    name: string;
+    industry: string;
+    tier: string;
+    country: string;
+    employees: number;
+    sites: number;
+    plan: string;
+    mrr: number;
+    status: 'active' | 'trial' | 'past_due';
+    since: string;
+};
+
+export type AuditEvent = {
+    id: number;
+    at: string;
+    actor: string;
+    category: string;
+    action: string;
+    entity: string;
+    before: string | null;
+    after: string | null;
+    reason: string | null;
+    ai: boolean;
+};
+
+export type Integration = {
+    id: string;
+    name: string;
+    category: string;
+    summary: string;
+    connected: boolean;
+};
+
+export type ForecastDay = {
+    date: string;
+    label: string;
+    forecast: number;
+    low: number;
+    high: number;
+    needed: number;
+    scheduled: number;
+    drivers: string[];
+};
+
+export type RosterOption = {
+    id: string;
+    name: string;
+    cost: number;
+    gaps: number;
+    overtime: number;
+    fatigue: 'Low' | 'Medium' | 'High';
+    summary: string;
+    recommended?: boolean;
+};
+
+export type ForecastData = {
+    week: string;
+    accuracy: number;
+    days: ForecastDay[];
+    signals: string[];
+    options: RosterOption[];
+};
+
+export type CustomRule = {
+    id: number;
+    when: string;
+    whenValue: string;
+    if: string;
+    ifValue: string;
+    action: string;
+    actionValue: string;
+    enabled: boolean;
 };

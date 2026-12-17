@@ -3,8 +3,12 @@
 namespace App\Http\Controllers\Workforce;
 
 use App\Http\Controllers\Controller;
+use App\Workforce\CurrentIndustry;
 use App\Workforce\CurrentRole;
 use App\Workforce\Demo\HealthcareDemo;
+use App\Workforce\Demo\ModulesDemo;
+use App\Workforce\Demo\PlatformDemo;
+use App\Workforce\Demo\ServicesDemo;
 use App\Workforce\Role;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -16,14 +20,19 @@ use Inertia\Response;
  */
 class WorkforceController extends Controller
 {
-    public function __construct(private HealthcareDemo $demo) {}
+    public function __construct(
+        private HealthcareDemo $demo,
+        private ModulesDemo $modules,
+        private PlatformDemo $platform,
+        private ServicesDemo $services,
+    ) {}
 
     public function dashboard(Request $request): Response
     {
         $role = CurrentRole::resolve($request);
         $selfId = $this->selfId($role);
 
-        return Inertia::render('dashboard', [
+        return $this->page($request, 'dashboard', [
             'employees' => $this->employeesFor($role),
             'shiftTypes' => $this->demo->shiftTypes(),
             'roster' => $this->rosterFor($role),
@@ -38,7 +47,7 @@ class WorkforceController extends Controller
     {
         $role = CurrentRole::resolve($request);
 
-        return Inertia::render('schedule/index', [
+        return $this->page($request, 'schedule/index', [
             'employees' => $this->employeesFor($role, includeTeam: true),
             'shiftTypes' => $this->demo->shiftTypes(),
             'roster' => $this->rosterFor($role),
@@ -52,7 +61,7 @@ class WorkforceController extends Controller
         $role = CurrentRole::resolve($request);
         $selfId = $this->selfId($role);
 
-        return Inertia::render('attendance/index', [
+        return $this->page($request, 'attendance/index', [
             'employees' => $this->employeesFor($role),
             'attendance' => $this->scopeRows($role, $this->demo->attendanceToday()),
             'timesheets' => $this->scopeRows($role, $this->demo->timesheets()),
@@ -66,7 +75,7 @@ class WorkforceController extends Controller
     {
         $role = CurrentRole::resolve($request);
 
-        return Inertia::render('leave/index', [
+        return $this->page($request, 'leave/index', [
             'employees' => $this->employeesFor($role, includeTeam: true),
             'leave' => $this->leaveFor($role),
         ]);
@@ -76,10 +85,106 @@ class WorkforceController extends Controller
     {
         $role = CurrentRole::resolve($request);
 
-        return Inertia::render('people/index', [
+        return $this->page($request, 'people/index', [
             'employees' => $this->employeesFor($role),
             'timesheets' => $this->demo->timesheets(),
         ]);
+    }
+
+    public function output(Request $request): Response
+    {
+        return $this->page($request, 'output/index', [
+            'employees' => $this->employeesFor(CurrentRole::resolve($request)),
+            'output' => $this->modules->output(),
+        ]);
+    }
+
+    public function pay(Request $request): Response
+    {
+        return $this->page($request, 'pay/index', [
+            'employees' => $this->employeesFor(CurrentRole::resolve($request)),
+            'timesheets' => $this->demo->timesheets(),
+            'pay' => $this->modules->pay(),
+        ]);
+    }
+
+    public function messages(Request $request): Response
+    {
+        $role = CurrentRole::resolve($request);
+
+        return $this->page($request, 'messages/index', [
+            'employees' => $this->employeesFor($role, includeTeam: true),
+            'selfId' => $this->selfId($role) ?? 2,
+            ...$this->modules->messages(),
+        ]);
+    }
+
+    public function rules(Request $request): Response
+    {
+        return $this->page($request, 'rules/index', [
+            'shiftTypes' => $this->demo->shiftTypes(),
+            'customRules' => $this->modules->customRules(),
+            ...$this->modules->rules(),
+        ]);
+    }
+
+    public function forecast(Request $request): Response
+    {
+        return $this->page($request, 'forecast/index', ['forecast' => $this->modules->forecast()]);
+    }
+
+    /** The salon runs its own catalogue, so this page is not translated. */
+    public function services(Request $request): Response
+    {
+        $role = CurrentRole::resolve($request);
+
+        return Inertia::render('services/index', [
+            ...$this->services->all(),
+            'selfId' => $role->isSelfService() ? ServicesDemo::SELF_STAFF_ID : null,
+        ]);
+    }
+
+    /** Tenants are real company names, so this page is not translated. */
+    public function tenants(): Response
+    {
+        return Inertia::render('tenants/index', ['tenants' => $this->platform->tenants()]);
+    }
+
+    public function audit(Request $request): Response
+    {
+        return $this->page($request, 'audit/index', ['events' => $this->platform->audit()]);
+    }
+
+    public function integrations(Request $request): Response
+    {
+        return $this->page($request, 'integrations/index', ['integrations' => $this->platform->integrations()]);
+    }
+
+    /**
+     * Renders a page in the current industry's words: the demo data is
+     * written in healthcare terms and translated on the way out.
+     *
+     * @param  array<string, mixed>  $props
+     */
+    private function page(Request $request, string $component, array $props): Response
+    {
+        $industry = CurrentIndustry::resolve($request);
+
+        if (isset($props['shiftTypes']) && is_array($props['shiftTypes'])) {
+            $names = $industry->shiftNames();
+            $types = [];
+
+            foreach (array_values($props['shiftTypes']) as $i => $type) {
+                $types[] = is_array($type) ? [...$type, 'name' => $names[$i] ?? $type['name'] ?? ''] : $type;
+            }
+
+            $props['shiftTypes'] = $types;
+        }
+
+        /** @var array<string, mixed> $translated */
+        $translated = $industry->translate($props);
+
+        return Inertia::render($component, $translated);
     }
 
     private function selfId(Role $role): ?int
@@ -100,10 +205,6 @@ class WorkforceController extends Controller
     private function employeesFor(Role $role, bool $includeTeam = false): array
     {
         $employees = $this->demo->employees();
-
-        if ($role === Role::PlatformAdmin) {
-            return [];
-        }
 
         if (! $role->isSelfService()) {
             return $employees;
@@ -129,10 +230,6 @@ class WorkforceController extends Controller
     {
         $roster = $this->demo->roster();
 
-        if ($role === Role::PlatformAdmin) {
-            return [...$roster, 'shifts' => [], 'absences' => []];
-        }
-
         if ($role === Role::Contractor) {
             $roster['shifts'] = array_values(array_filter($roster['shifts'], fn ($s) => $s['employeeId'] === HealthcareDemo::SELF_CONTRACTOR_ID));
             $roster['absences'] = [];
@@ -153,10 +250,6 @@ class WorkforceController extends Controller
     {
         $leave = $this->demo->leave();
 
-        if ($role === Role::PlatformAdmin) {
-            return [...$leave, 'requests' => []];
-        }
-
         if ($role->isSelfService()) {
             $leave['requests'] = array_values(array_filter($leave['requests'], fn ($r) => $r['employeeId'] === $this->selfId($role)));
         }
@@ -170,10 +263,6 @@ class WorkforceController extends Controller
      */
     private function scopeRows(Role $role, array $rows): array
     {
-        if ($role === Role::PlatformAdmin) {
-            return [];
-        }
-
         if (! $role->isSelfService()) {
             return $rows;
         }

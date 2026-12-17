@@ -8,6 +8,7 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { Person } from '@/components/workforce/person';
+import { useWorkspace } from '@/hooks/use-workspace';
 import { formatDate, money } from '@/lib/format';
 import { slotLabels } from '@/lib/roster';
 import type { Candidate, Slot } from '@/lib/roster';
@@ -27,13 +28,14 @@ export function CoverDialog({
     onClose: () => void;
     onAssign: (employeeId: number) => void;
 }) {
+    const { t } = useWorkspace();
     return (
         <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
             <DialogContent className="sm:max-w-lg">
                 <DialogHeader>
                     <DialogTitle>Find cover</DialogTitle>
                     <DialogDescription>
-                        {slotLabels[slot]} ·{' '}
+                        {t(slotLabels[slot])} ·{' '}
                         {formatDate(date, {
                             weekday: 'long',
                             day: 'numeric',

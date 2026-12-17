@@ -1,6 +1,7 @@
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { Assistant } from '@/components/workforce/assistant';
+import { IndustrySwitcher } from '@/components/workforce/industry-switcher';
 import { RoleSwitcher } from '@/components/workforce/role-switcher';
 import type { BreadcrumbItem as BreadcrumbItemType } from '@/types';
 
@@ -17,6 +18,7 @@ export function AppSidebarHeader({
             </div>
             <div className="ms-auto flex items-center gap-2">
                 <Assistant />
+                <IndustrySwitcher />
                 <RoleSwitcher />
             </div>
         </header>

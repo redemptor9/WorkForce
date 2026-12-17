@@ -25,13 +25,6 @@ import {
     ChartTooltipContent,
 } from '@/components/ui/chart';
 import type { ChartConfig } from '@/components/ui/chart';
-import {
-    Empty,
-    EmptyDescription,
-    EmptyHeader,
-    EmptyMedia,
-    EmptyTitle,
-} from '@/components/ui/empty';
 import { AttendanceStatus } from '@/components/workforce/attendance-status';
 import { InsightCard } from '@/components/workforce/insight-card';
 import { PageHeader } from '@/components/workforce/page-header';
@@ -68,15 +61,11 @@ type Props = {
 };
 
 export default function Dashboard(props: Props) {
-    const { role } = useWorkspace();
-
     return (
         <>
             <Head title="Dashboard" />
             <div className="flex flex-1 flex-col gap-6 p-4 md:p-8">
-                {role.value === 'platform_admin' ? (
-                    <PlatformAdminHome />
-                ) : props.self ? (
+                {props.self ? (
                     <SelfServiceHome {...props} self={props.self} />
                 ) : (
                     <ManagerHome {...props} />
@@ -362,25 +351,6 @@ function ManagerHome({
                     </CardContent>
                 </Card>
             </div>
-        </>
-    );
-}
-
-function PlatformAdminHome() {
-    return (
-        <>
-            <PageHeader title="Platform console" />
-            <Empty className="border">
-                <EmptyHeader>
-                    <EmptyMedia variant="icon">
-                        <ShieldCheck />
-                    </EmptyMedia>
-                    <EmptyTitle>No access to employee data</EmptyTitle>
-                    <EmptyDescription>
-                        Needs a logged support grant from the tenant.
-                    </EmptyDescription>
-                </EmptyHeader>
-            </Empty>
         </>
     );
 }

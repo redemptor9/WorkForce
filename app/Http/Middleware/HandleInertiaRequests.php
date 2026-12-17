@@ -2,8 +2,10 @@
 
 namespace App\Http\Middleware;
 
+use App\Workforce\CurrentIndustry;
 use App\Workforce\CurrentRole;
 use App\Workforce\Demo\HealthcareDemo;
+use App\Workforce\Industry;
 use App\Workforce\Role;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -45,7 +47,11 @@ class HandleInertiaRequests extends Middleware
                 'user' => $request->user(),
             ],
             'workspace' => fn () => [
-                ...app(HealthcareDemo::class)->workspace(),
+                ...CurrentIndustry::resolve($request)->translate(app(HealthcareDemo::class)->workspace()),
+                'template' => CurrentIndustry::resolve($request)->label(),
+                'industry' => CurrentIndustry::resolve($request)->toArray(),
+                'industries' => array_map(fn (Industry $i) => $i->toArray(), Industry::cases()),
+                'vocabulary' => CurrentIndustry::resolve($request)->vocabulary(),
                 'role' => CurrentRole::resolve($request)->toArray(),
                 'abilities' => CurrentRole::resolve($request)->abilities(),
                 'roles' => array_map(fn (Role $role) => $role->toArray(), Role::cases()),

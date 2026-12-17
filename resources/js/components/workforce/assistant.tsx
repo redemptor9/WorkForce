@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Kbd } from '@/components/ui/kbd';
+import { useWorkspace } from '@/hooks/use-workspace';
 
 type Turn = { q: string; a: string; why?: string[] };
 
@@ -48,6 +49,7 @@ const suggestions = [
 ];
 
 export function Assistant() {
+    const { t } = useWorkspace();
     const [turns, setTurns] = useState<Turn[]>([]);
     const [value, setValue] = useState('');
     const [open, setOpen] = useState(false);
@@ -71,13 +73,15 @@ export function Assistant() {
         }
 
         const hit = answers.find((x) => x.match.test(q));
-        setTurns((t) => [
-            ...t,
+        setTurns((prev) => [
+            ...prev,
             hit
-                ? { q, a: hit.a, why: hit.why }
+                ? { q, a: t(hit.a), why: hit.why.map(t) }
                 : {
                       q,
-                      a: 'I can answer questions about shifts, cover, leave and labour cost for Ward 4B. Try one of the suggestions.',
+                      a: t(
+                          'I can answer questions about shifts, cover, leave and labour cost for Ward 4B. Try one of the suggestions.',
+                      ),
                   },
         ]);
         setValue('');

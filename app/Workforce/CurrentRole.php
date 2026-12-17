@@ -16,7 +16,7 @@ class CurrentRole
 
     public static function default(): Role
     {
-        return Role::TeamLead;
+        return Role::PlatformAdmin;
     }
 
     public static function resolve(Request $request): Role

@@ -153,7 +153,7 @@ export function SelfServiceHome({
                             </Button>
                         )}
                         <span className="text-xs text-muted-foreground">
-                            No smartphone? Dial *384# to clock in by USSD.
+                            Or dial *384#
                         </span>
                     </CardFooter>
                 </Card>
@@ -181,10 +181,7 @@ export function SelfServiceHome({
                                 {money(self.payEstimate.premiums)}
                             </span>
                         </div>
-                        <p className="mt-2 text-xs">
-                            Gross, before PAYE, NSSF and SHIF.{' '}
-                            {self.payEstimate.period}.
-                        </p>
+                        <p className="mt-2 text-xs">Gross, before tax</p>
                     </CardContent>
                 </Card>
             </div>
@@ -238,7 +235,7 @@ export function SelfServiceHome({
                     <CardHeader>
                         <CardTitle>Open shifts</CardTitle>
                         <CardDescription>
-                            Offered to you because you are qualified and rested
+                            Matched to your skills
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="flex flex-col gap-3">
@@ -340,12 +337,11 @@ export function SelfServiceHome({
                         <CardHeader>
                             <CardTitle>Timesheet</CardTitle>
                             <CardDescription>
-                                Agency workers submit hours to the agency
+                                Sent to your agency each Monday
                             </CardDescription>
                         </CardHeader>
                         <CardContent className="text-sm text-muted-foreground">
-                            Your hours this week are matched to the shifts you
-                            were offered and sent to your agency each Monday.
+                            Hours match the shifts you were offered.
                         </CardContent>
                     </Card>
                 )}

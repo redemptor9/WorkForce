@@ -1,7 +1,6 @@
 import { Link } from '@inertiajs/react';
 import {
     BadgeDollarSign,
-    Building2,
     CalendarDays,
     CalendarRange,
     ChartNoAxesColumnIncreasing,
@@ -10,6 +9,7 @@ import {
     MessageSquareText,
     SlidersHorizontal,
     Users,
+    Zap,
 } from 'lucide-react';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
@@ -38,7 +38,7 @@ const upcoming = [
 ];
 
 export function AppSidebar() {
-    const { can, isSelfService, organisation, site, template } = useWorkspace();
+    const { can, isSelfService, organisation } = useWorkspace();
 
     const items: (NavItem & { ability: string })[] = [
         {
@@ -82,15 +82,15 @@ export function AppSidebar() {
                             size="lg"
                             render={<Link href={dashboard()} prefetch />}
                         >
-                            <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
-                                <Building2 className="size-4" aria-hidden />
+                            <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-chart-2 text-primary-foreground shadow-sm">
+                                <Zap className="size-4" aria-hidden />
                             </div>
                             <div className="grid flex-1 text-start text-sm leading-tight">
                                 <span className="truncate font-semibold">
-                                    {organisation}
+                                    WorkForce
                                 </span>
                                 <span className="truncate text-xs text-muted-foreground">
-                                    {site} · {template}
+                                    {organisation}
                                 </span>
                             </div>
                         </SidebarMenuButton>

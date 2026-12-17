@@ -326,9 +326,9 @@ class HealthcareDemo
             [
                 'id' => 'cover-1',
                 'kind' => 'cover',
-                'title' => 'Kevin Otieno is unlikely to make today’s shift',
-                'summary' => 'No clock-in 25 min after his 07:00 start and no reply to the call. Halima Abdi is ranked first to cover.',
-                'action' => 'Offer shift to Halima',
+                'title' => 'Kevin hasn’t clocked in',
+                'summary' => '25 min late for his day shift. Halima can cover.',
+                'action' => 'Offer to Halima',
                 'confidence' => 0.92,
                 'why' => ['BLS certified', '36 h rest since her last shift', 'Overtime cost: KES 0', 'Accepted 4 of her last 5 offers'],
                 'candidates' => [
@@ -339,9 +339,9 @@ class HealthcareDemo
             [
                 'id' => 'fatigue-1',
                 'kind' => 'wellbeing',
-                'title' => 'Tom Kiprop is on his 4th straight night',
-                'summary' => 'No annual leave in 9 months and overtime is rising. Fatigue risk is high.',
-                'action' => 'Swap Thursday night',
+                'title' => 'Tom’s 4th night in a row',
+                'summary' => 'High fatigue risk. No leave in 9 months.',
+                'action' => 'Swap shift',
                 'confidence' => 0.88,
                 'why' => ['Rule: max 3 consecutive nights (Healthcare template)', '52.5 h worked last week', 'Last leave 272 days ago'],
                 'candidates' => [],
@@ -349,8 +349,8 @@ class HealthcareDemo
             [
                 'id' => 'leave-1',
                 'kind' => 'leave',
-                'title' => 'Approve Mary, delay Tom',
-                'summary' => 'Approving both drops the ward below minimum cover on 24 Dec.',
+                'title' => 'Leave clash on 24 Dec',
+                'summary' => 'Approve Mary, delay Tom to keep cover.',
                 'action' => 'Review leave',
                 'confidence' => 0.81,
                 'why' => ['Mary asked first (6 days ago)', 'Tom’s dates overlap Mary’s on 23–26 Dec', 'Minimum: 9 of 12 nurses available each day', 'Brian and Wanjiku are already off on 24 Dec'],
@@ -359,8 +359,8 @@ class HealthcareDemo
             [
                 'id' => 'forecast-1',
                 'kind' => 'forecast',
-                'title' => 'Friday night is one nurse short',
-                'summary' => 'Two elective lists moved to Friday, so the census forecast stays at 25 overnight.',
+                'title' => 'Friday night is 1 nurse short',
+                'summary' => 'Theatre lists moved, census stays high.',
                 'action' => 'Post open shift',
                 'confidence' => 0.74,
                 'why' => ['Theatre bookings +4 for Friday', 'Nurse-to-patient ratio 1:12 at night', 'Same pattern in 3 of the last 4 weeks'],

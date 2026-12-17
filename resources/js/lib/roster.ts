@@ -328,10 +328,10 @@ export function checkRules(
 }
 
 export const shiftStyles: Record<ShiftCode, string> = {
-    D: 'bg-chart-1/12 text-chart-1 ring-chart-1/30 dark:bg-chart-1/20',
-    E: 'bg-chart-2/12 text-chart-2 ring-chart-2/30 dark:bg-chart-2/20',
-    N: 'bg-chart-4/12 text-chart-4 ring-chart-4/30 dark:bg-chart-4/20',
-    C: 'bg-chart-3/15 text-chart-3 ring-chart-3/30 dark:bg-chart-3/20',
+    D: 'bg-chart-1/10 text-chart-1 ring-chart-1/25 dark:bg-chart-1/20',
+    E: 'bg-chart-2/10 text-chart-2 ring-chart-2/25 dark:bg-chart-2/20',
+    N: 'bg-chart-4/10 text-chart-4 ring-chart-4/25 dark:bg-chart-4/20',
+    C: 'bg-chart-3/12 text-chart-3 ring-chart-3/25 dark:bg-chart-3/20',
 };
 
 export type Candidate = {

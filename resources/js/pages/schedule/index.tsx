@@ -4,7 +4,6 @@ import {
     ChevronLeft,
     ChevronRight,
     CircleDollarSign,
-    Move,
     Plus,
     Send,
     ShieldAlert,
@@ -15,19 +14,20 @@ import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card } from '@/components/ui/card';
+import { Separator } from '@/components/ui/separator';
 import {
     Popover,
     PopoverContent,
     PopoverTrigger,
 } from '@/components/ui/popover';
-import { Progress } from '@/components/ui/progress';
 import {
     Tooltip,
     TooltipContent,
     TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { PageHeader } from '@/components/workforce/page-header';
+import { StatusBadge } from '@/components/workforce/status-badge';
 import { Person } from '@/components/workforce/person';
 import { CoverDialog } from '@/components/workforce/schedule/cover-dialog';
 import { PublishDialog } from '@/components/workforce/schedule/publish-dialog';
@@ -265,75 +265,55 @@ export default function Schedule({
                 />
 
                 {!isSelfService && (
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                        <Card size="sm">
-                            <CardContent className="flex flex-col gap-2">
-                                <div className="flex items-center justify-between text-sm text-muted-foreground">
-                                    <span className="flex items-center gap-1.5">
-                                        <CircleDollarSign className="size-4" />
-                                        Labour cost (live)
+                    <div className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-xl border bg-card px-4 py-3 shadow-xs">
+                        <div className="flex min-w-56 flex-1 items-center gap-3">
+                            <CircleDollarSign className="size-4 text-muted-foreground" />
+                            <div className="flex-1">
+                                <div className="flex items-baseline justify-between text-sm">
+                                    <span className="font-semibold tabular-nums">
+                                        {money(cost)}
                                     </span>
-                                    <span className="tabular-nums">
-                                        {Math.round(
-                                            (cost / roster.budget) * 100,
+                                    <span className="text-xs text-muted-foreground tabular-nums">
+                                        of {compactMoney(roster.budget)}
+                                    </span>
+                                </div>
+                                <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-muted">
+                                    <div
+                                        className={cn(
+                                            'h-full rounded-full',
+                                            cost > roster.budget
+                                                ? 'bg-destructive'
+                                                : 'bg-primary',
                                         )}
-                                        %
-                                    </span>
+                                        style={{
+                                            width: `${Math.min(100, (cost / roster.budget) * 100)}%`,
+                                        }}
+                                    />
                                 </div>
-                                <div className="text-lg font-semibold tabular-nums">
-                                    {money(cost)}
-                                    <span className="text-sm font-normal text-muted-foreground">
-                                        {' '}
-                                        / {compactMoney(roster.budget)}
-                                    </span>
-                                </div>
-                                <Progress
-                                    value={Math.min(
-                                        100,
-                                        (cost / roster.budget) * 100,
-                                    )}
-                                    aria-label="Labour cost against budget"
-                                    className={cn(
-                                        cost > roster.budget &&
-                                            '[&_[data-slot=progress-indicator]]:bg-destructive',
-                                    )}
-                                />
-                            </CardContent>
-                        </Card>
-                        <Card size="sm">
-                            <CardContent className="flex flex-col gap-1">
-                                <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
-                                    <AlertTriangle className="size-4" />
-                                    Uncovered against forecast
-                                </div>
-                                <div className="text-lg font-semibold tabular-nums">
-                                    {gaps.reduce(
-                                        (s, c) => s + c.required - c.assigned,
-                                        0,
-                                    )}{' '}
-                                    slots
-                                </div>
-                                <div className="text-xs text-muted-foreground">
-                                    Ratios 1:{roster.rules.dayRatio} days, 1:
-                                    {roster.rules.nightRatio} nights
-                                </div>
-                            </CardContent>
-                        </Card>
-                        <Card size="sm">
-                            <CardContent className="flex flex-col gap-1">
-                                <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
-                                    <ShieldAlert className="size-4" />
-                                    Rule checks
-                                </div>
-                                <div className="text-lg font-semibold tabular-nums">
-                                    {blocks.length} blocking · {warns.length}{' '}
-                                    warnings
-                                </div>
-                                <div className="text-xs text-muted-foreground">
-                                    Blocking issues stop the roster publishing
-                                </div>
-                            </CardContent>
-                        </Card>
+                            </div>
+                        </div>
+                        <Separator
+                            orientation="vertical"
+                            className="hidden h-8 sm:block"
+                        />
+                        <StatusBadge tone={gaps.length ? 'warning' : 'success'}>
+                            <AlertTriangle />
+                            {gaps.reduce(
+                                (s, c) => s + c.required - c.assigned,
+                                0,
+                            )}{' '}
+                            open
+                        </StatusBadge>
+                        <StatusBadge
+                            tone={blocks.length ? 'danger' : 'success'}
+                        >
+                            <ShieldAlert />
+                            {blocks.length} blocking
+                        </StatusBadge>
+                        <StatusBadge tone={warns.length ? 'warning' : 'muted'}>
+                            {warns.length}{' '}
+                            {warns.length === 1 ? 'warning' : 'warnings'}
+                        </StatusBadge>
                     </div>
                 )}
 
@@ -606,7 +586,6 @@ export default function Schedule({
                                                                 >
                                                                     <Sparkles />
                                                                     {short} open
-                                                                    · find cover
                                                                 </Button>
                                                             ) : (
                                                                 <div
@@ -635,7 +614,7 @@ export default function Schedule({
                     </div>
                 </Card>
 
-                <Legend types={shiftTypes} editable={editable} />
+                <Legend types={shiftTypes} />
             </div>
 
             <ShiftSheet
@@ -736,19 +715,19 @@ function ShiftBlock({
             }}
             onClick={onOpen}
             className={cn(
-                'relative flex h-10 w-full flex-col items-start justify-center rounded-md px-2 text-start text-xs ring-1 transition-shadow outline-none ring-inset focus-visible:ring-2 focus-visible:ring-ring',
+                'relative flex h-10 w-full flex-col items-start justify-center rounded-lg border-s-[3px] border-current px-2 text-start text-xs leading-tight transition-shadow outline-none hover:shadow-sm focus-visible:ring-2 focus-visible:ring-ring',
                 shiftStyles[type.code],
                 draggable && 'cursor-grab active:cursor-grabbing',
                 shift.status === 'draft' &&
-                    'border border-dashed border-current',
+                    'border border-s-[3px] border-dashed',
                 worst === 'block' && 'ring-2 ring-destructive',
                 worst === 'warn' && 'ring-2 ring-warning',
             )}
             aria-label={`${type.name} shift ${type.start} to ${type.end}${issues.length ? `, ${issues.length} rule issue` : ''}`}
         >
-            <span className="font-medium">{type.name}</span>
-            <span className="tabular-nums opacity-80">
-                {type.start}–{type.end}
+            <span className="font-semibold">{type.name}</span>
+            <span className="text-[11px] tabular-nums opacity-75">
+                {type.start.slice(0, 2)}–{type.end.slice(0, 2)}
             </span>
             {worst && (
                 <AlertTriangle
@@ -826,13 +805,7 @@ function AddShift({
     );
 }
 
-function Legend({
-    types,
-    editable,
-}: {
-    types: ShiftType[];
-    editable: boolean;
-}) {
+function Legend({ types }: { types: ShiftType[] }) {
     return (
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted-foreground">
             {types.map((t) => (
@@ -843,19 +816,13 @@ function Legend({
                             shiftStyles[t.code],
                         )}
                     />
-                    {t.name} {t.start}–{t.end}
+                    {t.name}
                 </span>
             ))}
             <span className="flex items-center gap-1.5">
                 <span className="size-3 rounded-sm border border-dashed border-foreground/50" />
-                Draft, not yet published
+                Draft
             </span>
-            {editable && (
-                <span className="flex items-center gap-1.5">
-                    <Move className="size-3.5" aria-hidden />
-                    Drag a shift to move it, drop on another to swap
-                </span>
-            )}
         </div>
     );
 }

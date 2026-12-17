@@ -1,23 +1,30 @@
 import { Head, Link } from '@inertiajs/react';
 import {
     AlertTriangle,
+    ArrowRight,
     CalendarDays,
     CircleDollarSign,
     Clock,
-    Inbox,
     ShieldCheck,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { Badge } from '@/components/ui/badge';
+import { Bar, CartesianGrid, BarChart, XAxis, YAxis } from 'recharts';
 import { Button } from '@/components/ui/button';
 import {
     Card,
     CardAction,
     CardContent,
-    CardDescription,
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
+import {
+    ChartContainer,
+    ChartLegend,
+    ChartLegendContent,
+    ChartTooltip,
+    ChartTooltipContent,
+} from '@/components/ui/chart';
+import type { ChartConfig } from '@/components/ui/chart';
 import {
     Empty,
     EmptyDescription,
@@ -25,17 +32,15 @@ import {
     EmptyMedia,
     EmptyTitle,
 } from '@/components/ui/empty';
-import { Progress } from '@/components/ui/progress';
 import { AttendanceStatus } from '@/components/workforce/attendance-status';
 import { InsightCard } from '@/components/workforce/insight-card';
 import { PageHeader } from '@/components/workforce/page-header';
-import { Person } from '@/components/workforce/person';
+import { PersonAvatar } from '@/components/workforce/person';
 import { SelfServiceHome } from '@/components/workforce/self-service-home';
 import { StatCard } from '@/components/workforce/stat-card';
 import { useWorkspace } from '@/hooks/use-workspace';
-import { compactMoney, formatDate, formatRange, money } from '@/lib/format';
-import { coverage, slotLabels, totalCost } from '@/lib/roster';
-import { cn } from '@/lib/utils';
+import { compactMoney, formatDate, formatRange } from '@/lib/format';
+import { coverage, totalCost } from '@/lib/roster';
 import {
     attendance as attendanceRoute,
     dashboard,
@@ -68,7 +73,7 @@ export default function Dashboard(props: Props) {
     return (
         <>
             <Head title="Dashboard" />
-            <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
+            <div className="flex flex-1 flex-col gap-6 p-4 md:p-8">
                 {role.value === 'platform_admin' ? (
                     <PlatformAdminHome />
                 ) : props.self ? (
@@ -81,6 +86,11 @@ export default function Dashboard(props: Props) {
     );
 }
 
+const chartConfig = {
+    needed: { label: 'Needed', color: 'var(--chart-needed)' },
+    scheduled: { label: 'Scheduled', color: 'var(--chart-1)' },
+} satisfies ChartConfig;
+
 function ManagerHome({
     employees,
     shiftTypes,
@@ -89,7 +99,7 @@ function ManagerHome({
     insights,
     leave,
 }: Props) {
-    const { team, today, can } = useWorkspace();
+    const { team, today } = useWorkspace();
     const [done, setDone] = useState<string[]>([]);
     const byId = useMemo(
         () => new Map(employees.map((e) => [e.id, e])),
@@ -108,16 +118,27 @@ function ManagerHome({
         0,
     );
     const cost = totalCost(roster, roster.shifts, employees, shiftTypes);
+    const costPct = Math.round((cost / roster.budget) * 100);
     const exceptions = attendance.filter((a) =>
         ['late', 'missed', 'flagged'].includes(a.status),
     );
     const pendingLeave = leave.requests.filter((r) => r.status === 'pending');
     const visibleInsights = insights.filter((i) => !done.includes(i.id));
 
+    const chartData = roster.days.map((d) => {
+        const day = cells.filter((c) => c.date === d.date);
+
+        return {
+            day: d.label,
+            scheduled: day.reduce((s, c) => s + c.assigned, 0),
+            needed: day.reduce((s, c) => s + c.required, 0),
+        };
+    });
+
     return (
         <>
             <PageHeader
-                title={`${team} today`}
+                title={team.split(' · ')[0]}
                 description={formatDate(today, {
                     weekday: 'long',
                     day: 'numeric',
@@ -126,246 +147,221 @@ function ManagerHome({
                 actions={
                     <Button render={<Link href={schedule()} />}>
                         <CalendarDays />
-                        Open this week’s roster
+                        Open roster
                     </Button>
                 }
             />
 
-            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
                 <StatCard
                     label="Cover today"
                     value={`${assigned}/${required}`}
                     hint={
                         assigned < required
-                            ? `${required - assigned} slot${required - assigned > 1 ? 's' : ''} short of ratio`
-                            : 'All ratios met'
+                            ? `${required - assigned} short`
+                            : 'Full'
                     }
                     tone={assigned < required ? 'warn' : 'good'}
                     icon={ShieldCheck}
                 />
                 <StatCard
-                    label="Open shifts this week"
+                    label="Open shifts"
                     value={gaps}
-                    hint="Uncovered against forecast demand"
+                    hint="this week"
                     tone={gaps > 0 ? 'warn' : 'good'}
                     icon={AlertTriangle}
                 />
                 <StatCard
-                    label="Labour cost this week"
+                    label="Labour cost"
                     value={compactMoney(cost)}
-                    hint={`${Math.round((cost / roster.budget) * 100)}% of ${compactMoney(roster.budget)} budget`}
+                    hint={`${costPct}%`}
                     tone={cost > roster.budget ? 'bad' : 'default'}
                     icon={CircleDollarSign}
                 >
-                    <Progress
-                        value={Math.min(100, (cost / roster.budget) * 100)}
-                        className="mt-1"
-                        aria-label="Labour cost against budget"
-                    />
+                    <div className="h-1.5 overflow-hidden rounded-full bg-muted">
+                        <div
+                            className="h-full rounded-full bg-primary"
+                            style={{ width: `${Math.min(100, costPct)}%` }}
+                        />
+                    </div>
                 </StatCard>
                 <StatCard
-                    label="Clock-in exceptions"
+                    label="Clock-in issues"
                     value={exceptions.length}
-                    hint={`${pendingLeave.length} leave requests waiting`}
-                    tone={exceptions.length > 0 ? 'warn' : 'good'}
+                    hint="today"
+                    tone={exceptions.length > 0 ? 'bad' : 'good'}
                     icon={Clock}
                 />
             </div>
 
-            <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
-                <section className="flex min-w-0 flex-col gap-3 xl:col-span-2">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                        <h2 className="font-medium">Suggested next actions</h2>
-                        <Badge variant="outline">AI mode: suggest</Badge>
-                    </div>
-                    {visibleInsights.length === 0 ? (
-                        <Empty className="border">
-                            <EmptyHeader>
-                                <EmptyMedia variant="icon">
-                                    <Inbox />
-                                </EmptyMedia>
-                                <EmptyTitle>
-                                    {can('schedule.edit')
-                                        ? 'All caught up'
-                                        : 'Suggestions are for managers'}
-                                </EmptyTitle>
-                                <EmptyDescription>
-                                    {can('schedule.edit')
-                                        ? 'New suggestions appear when cover, fatigue or leave needs a decision.'
-                                        : 'Your role can review data but not act on suggestions.'}
-                                </EmptyDescription>
-                            </EmptyHeader>
-                        </Empty>
-                    ) : (
-                        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                            {visibleInsights.map((insight) => (
+            <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
+                <Card className="xl:col-span-2">
+                    <CardHeader>
+                        <CardTitle>Cover this week</CardTitle>
+                        <CardAction className="text-xs text-muted-foreground">
+                            {roster.weekLabel}
+                        </CardAction>
+                    </CardHeader>
+                    <CardContent>
+                        <ChartContainer
+                            config={chartConfig}
+                            className="aspect-auto h-60 w-full"
+                        >
+                            <BarChart
+                                data={chartData}
+                                margin={{ left: -20, right: 8, top: 8 }}
+                            >
+                                <CartesianGrid
+                                    vertical={false}
+                                    strokeDasharray="3 3"
+                                />
+                                <XAxis
+                                    dataKey="day"
+                                    tickLine={false}
+                                    axisLine={false}
+                                    tickMargin={8}
+                                />
+                                <YAxis
+                                    tickLine={false}
+                                    axisLine={false}
+                                    allowDecimals={false}
+                                />
+                                <ChartTooltip
+                                    cursor={{
+                                        fill: 'var(--muted)',
+                                        opacity: 0.5,
+                                    }}
+                                    content={<ChartTooltipContent />}
+                                />
+                                <ChartLegend content={<ChartLegendContent />} />
+                                <Bar
+                                    dataKey="needed"
+                                    fill="var(--color-needed)"
+                                    radius={[4, 4, 0, 0]}
+                                    maxBarSize={22}
+                                />
+                                <Bar
+                                    dataKey="scheduled"
+                                    fill="var(--color-scheduled)"
+                                    radius={[4, 4, 0, 0]}
+                                    maxBarSize={22}
+                                />
+                            </BarChart>
+                        </ChartContainer>
+                    </CardContent>
+                </Card>
+
+                <Card>
+                    <CardHeader>
+                        <CardTitle>On shift now</CardTitle>
+                        <CardAction>
+                            <Button
+                                variant="ghost"
+                                size="icon-sm"
+                                aria-label="All attendance"
+                                render={<Link href={attendanceRoute()} />}
+                            >
+                                <ArrowRight className="rtl:rotate-180" />
+                            </Button>
+                        </CardAction>
+                    </CardHeader>
+                    <CardContent className="flex flex-col gap-2.5">
+                        {attendance
+                            .filter((a) => a.status !== 'upcoming')
+                            .map((row) => {
+                                const e = byId.get(row.employeeId);
+
+                                return e ? (
+                                    <div
+                                        key={row.employeeId}
+                                        className="flex items-center gap-2.5"
+                                    >
+                                        <PersonAvatar
+                                            employee={e}
+                                            className="size-7"
+                                        />
+                                        <span className="flex-1 truncate text-sm">
+                                            {e.name}
+                                        </span>
+                                        <AttendanceStatus row={row} />
+                                    </div>
+                                ) : null;
+                            })}
+                    </CardContent>
+                </Card>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
+                <Card className="xl:col-span-2">
+                    <CardHeader>
+                        <CardTitle>Needs your attention</CardTitle>
+                        <CardAction className="text-xs text-muted-foreground">
+                            {visibleInsights.length} suggestions
+                        </CardAction>
+                    </CardHeader>
+                    <CardContent className="-mx-2 flex flex-col">
+                        {visibleInsights.length === 0 ? (
+                            <p className="px-2 py-6 text-center text-sm text-muted-foreground">
+                                All clear.
+                            </p>
+                        ) : (
+                            visibleInsights.map((insight) => (
                                 <InsightCard
                                     key={insight.id}
                                     insight={insight}
                                     employees={employees}
                                     onDone={(id) => setDone((d) => [...d, id])}
                                 />
-                            ))}
-                        </div>
-                    )}
-                </section>
+                            ))
+                        )}
+                    </CardContent>
+                </Card>
 
-                <div className="flex flex-col gap-6">
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>Live attendance</CardTitle>
-                            <CardDescription>
-                                Today’s clock-ins against the roster
-                            </CardDescription>
-                            <CardAction>
-                                <Button
-                                    variant="ghost"
-                                    size="sm"
-                                    render={<Link href={attendanceRoute()} />}
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Leave to approve</CardTitle>
+                        <CardAction>
+                            <Button
+                                variant="ghost"
+                                size="icon-sm"
+                                aria-label="All leave"
+                                render={<Link href={leaveRoute()} />}
+                            >
+                                <ArrowRight className="rtl:rotate-180" />
+                            </Button>
+                        </CardAction>
+                    </CardHeader>
+                    <CardContent className="flex flex-col gap-3">
+                        {pendingLeave.map((r) => {
+                            const e = byId.get(r.employeeId);
+                            const type = leave.types.find(
+                                (t) => t.code === r.type,
+                            );
+
+                            return e ? (
+                                <div
+                                    key={r.id}
+                                    className="flex items-center gap-2.5"
                                 >
-                                    View all
-                                </Button>
-                            </CardAction>
-                        </CardHeader>
-                        <CardContent className="flex flex-col gap-3">
-                            {attendance.length === 0 && (
-                                <p className="text-sm text-muted-foreground">
-                                    Nobody is rostered today.
-                                </p>
-                            )}
-                            {attendance.slice(0, 7).map((row) => {
-                                const e = byId.get(row.employeeId);
-
-                                return e ? (
-                                    <div
-                                        key={row.employeeId}
-                                        className="flex items-center justify-between gap-2"
-                                    >
-                                        <Person
-                                            employee={e}
-                                            detail={row.shift}
-                                        />
-                                        <AttendanceStatus row={row} />
-                                    </div>
-                                ) : null;
-                            })}
-                        </CardContent>
-                    </Card>
-
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>Waiting for you</CardTitle>
-                            <CardDescription>
-                                Leave requests in your approval chain
-                            </CardDescription>
-                            <CardAction>
-                                <Button
-                                    variant="ghost"
-                                    size="sm"
-                                    render={<Link href={leaveRoute()} />}
-                                >
-                                    Review
-                                </Button>
-                            </CardAction>
-                        </CardHeader>
-                        <CardContent className="flex flex-col gap-3">
-                            {pendingLeave.map((r) => {
-                                const e = byId.get(r.employeeId);
-                                const type = leave.types.find(
-                                    (t) => t.code === r.type,
-                                );
-
-                                return e ? (
-                                    <Person
-                                        key={r.id}
+                                    <PersonAvatar
                                         employee={e}
-                                        detail={`${type?.name} · ${formatRange(r.start, r.end)}`}
+                                        className="size-7"
                                     />
-                                ) : null;
-                            })}
-                        </CardContent>
-                    </Card>
-                </div>
-            </div>
-
-            <Card>
-                <CardHeader>
-                    <CardTitle>Cover this week</CardTitle>
-                    <CardDescription>
-                        Scheduled against staff needed from the census forecast
-                        and nurse-to-patient ratios
-                    </CardDescription>
-                </CardHeader>
-                <CardContent className="overflow-x-auto">
-                    <table className="w-full min-w-[640px] text-sm">
-                        <thead>
-                            <tr className="text-xs text-muted-foreground">
-                                <th className="py-1.5 text-start font-normal">
-                                    Forecast census
-                                </th>
-                                {roster.days.map((d) => (
-                                    <th
-                                        key={d.date}
-                                        className={cn(
-                                            'py-1.5 text-center font-normal',
-                                            d.isToday &&
-                                                'font-medium text-foreground',
-                                        )}
-                                    >
-                                        {d.label} {d.dayOfMonth.split(' ')[0]}
-                                        <div className="tabular-nums">
-                                            {d.census} pts
+                                    <div className="min-w-0 flex-1">
+                                        <div className="truncate text-sm">
+                                            {e.name}
                                         </div>
-                                    </th>
-                                ))}
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {(
-                                Object.keys(
-                                    slotLabels,
-                                ) as (keyof typeof slotLabels)[]
-                            ).map((slot) => (
-                                <tr key={slot}>
-                                    <td className="py-1 pe-3 whitespace-nowrap text-muted-foreground">
-                                        {slotLabels[slot]}
-                                    </td>
-                                    {roster.days.map((d) => {
-                                        const c = cells.find(
-                                            (x) =>
-                                                x.date === d.date &&
-                                                x.slot === slot,
-                                        )!;
-                                        const short = c.required - c.assigned;
-
-                                        return (
-                                            <td key={d.date} className="p-0.5">
-                                                <div
-                                                    className={cn(
-                                                        'rounded-md py-1.5 text-center text-xs font-medium tabular-nums',
-                                                        short > 0
-                                                            ? 'bg-destructive/10 text-destructive'
-                                                            : short < 0
-                                                              ? 'bg-info/10 text-info'
-                                                              : 'bg-success/10 text-success',
-                                                    )}
-                                                    title={`${c.assigned} scheduled, ${c.required} needed`}
-                                                >
-                                                    {c.assigned}/{c.required}
-                                                </div>
-                                            </td>
-                                        );
-                                    })}
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                    <p className="mt-3 text-xs text-muted-foreground">
-                        Red is short, green is met, blue is over. Week cost so
-                        far {money(cost)}.
-                    </p>
-                </CardContent>
-            </Card>
+                                        <div className="text-xs text-muted-foreground">
+                                            {type?.name} ·{' '}
+                                            {formatRange(r.start, r.end)}
+                                        </div>
+                                    </div>
+                                </div>
+                            ) : null;
+                        })}
+                    </CardContent>
+                </Card>
+            </div>
         </>
     );
 }
@@ -373,10 +369,7 @@ function ManagerHome({
 function PlatformAdminHome() {
     return (
         <>
-            <PageHeader
-                title="Platform console"
-                description="Tenants, billing and industry templates."
-            />
+            <PageHeader title="Platform console" />
             <Empty className="border">
                 <EmptyHeader>
                     <EmptyMedia variant="icon">
@@ -384,9 +377,7 @@ function PlatformAdminHome() {
                     </EmptyMedia>
                     <EmptyTitle>No access to employee data</EmptyTitle>
                     <EmptyDescription>
-                        Platform admins can only open a tenant’s rosters, time
-                        or leave through a logged support grant. The tenant
-                        console comes in a later milestone.
+                        Needs a logged support grant from the tenant.
                     </EmptyDescription>
                 </EmptyHeader>
             </Empty>

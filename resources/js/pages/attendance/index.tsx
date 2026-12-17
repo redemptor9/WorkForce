@@ -81,11 +81,6 @@ export default function Attendance({
             <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
                 <PageHeader
                     title={self ? 'Clock in & hours' : 'Time & attendance'}
-                    description={
-                        self
-                            ? 'Your punches and hours for this pay period'
-                            : 'Punches are matched to the roster automatically. You only see what needs a decision.'
-                    }
                 />
 
                 {self ? (
@@ -137,27 +132,27 @@ function Live({
                 <StatCard
                     label="On shift now"
                     value={attendance.filter((a) => a.in).length}
-                    hint={`${count('upcoming')} more start tonight`}
+                    hint={`+${count('upcoming')} tonight`}
                     icon={Users}
                 />
                 <StatCard
                     label="Late"
                     value={count('late')}
-                    hint="Grace period 10 min"
+
                     tone={count('late') ? 'warn' : 'good'}
                     icon={TimerOff}
                 />
                 <StatCard
                     label="No clock-in"
                     value={count('missed')}
-                    hint="Cover can be offered in one tap"
+
                     tone={count('missed') ? 'bad' : 'good'}
                     icon={UserRoundX}
                 />
                 <StatCard
                     label="Punches to check"
                     value={count('flagged')}
-                    hint="Possible buddy punching or GPS spoofing"
+
                     tone={count('flagged') ? 'bad' : 'good'}
                     icon={Fingerprint}
                 />
@@ -271,10 +266,6 @@ function Live({
                             Selfie match 71% (threshold 80%)
                         </li>
                     </ul>
-                    <p className="text-xs text-muted-foreground">
-                        Only the face template is stored, never the photo. A
-                        human decides; the result goes to the audit log.
-                    </p>
                     <DialogFooter>
                         <Button
                             variant="outline"
@@ -343,8 +334,7 @@ function Timesheets({
             <CardHeader>
                 <CardTitle>Pay period {timesheets[0]?.period}</CardTitle>
                 <CardDescription>
-                    {approved.length} of {timesheets.length} approved. Overtime,
-                    night and weekend premiums are calculated by rule.
+                    {approved.length} of {timesheets.length} approved
                 </CardDescription>
             </CardHeader>
             <CardContent className="flex flex-col gap-4">
@@ -373,7 +363,7 @@ function Timesheets({
                                     );
                                 }}
                             >
-                                Approve {clean.length} without exceptions
+                                Approve {clean.length} clean
                             </Button>
                             <Button
                                 size="sm"
@@ -535,8 +525,7 @@ function SelfTime({
                 <CardContent className="flex flex-col gap-3 text-sm">
                     <div className="flex items-center gap-2 text-muted-foreground">
                         <MapPin className="size-4" />
-                        Clock in from the app inside the ward geofence, at the
-                        kiosk with your card, or by dialling *384#.
+                        App, kiosk or *384#
                     </div>
                     {today && <AttendanceStatus row={today} />}
                 </CardContent>

@@ -28,13 +28,13 @@ the role.
 
 ## What is in this pass
 
-| Screen | What it shows |
-| --- | --- |
-| Dashboard | Cover today, open shifts, live labour cost against budget, clock-in exceptions, AI suggestions with "why", live attendance, approvals, weekly cover against the census forecast. Employees and contractors get a "My day" view with clock-in, pay estimate, open shifts to claim and announcements. |
-| Schedule | Week roster with drag-and-drop (drop on a filled cell to swap), add shifts from empty cells, live labour cost, coverage rows driven by nurse-to-patient ratios, rule checks (11 h rest, max 3 nights in a row, expired licences, shifts during leave, weekly hours), ranked "find cover", auto-fill of gaps, and publish with blocking rules and override. |
-| Time & attendance | Live clock-ins matched to the roster (late, no-show, flagged punch review), timesheets with an exceptions-only view, bulk approve and period lock. |
-| Leave | Requests with cover impact before approval, suggested approval order when two requests clash, team calendar with public holidays, balances and a request form. |
-| People | Directory with licence expiry and a wellbeing indicator. |
+| Screen            | What it shows                                                                                                                                                                                                                                                                                                                                              |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Dashboard         | Cover today, open shifts, live labour cost against budget, clock-in exceptions, AI suggestions with "why", live attendance, approvals, weekly cover against the census forecast. Employees and contractors get a "My day" view with clock-in, pay estimate, open shifts to claim and announcements.                                                        |
+| Schedule          | Week roster with drag-and-drop (drop on a filled cell to swap), add shifts from empty cells, live labour cost, coverage rows driven by nurse-to-patient ratios, rule checks (11 h rest, max 3 nights in a row, expired licences, shifts during leave, weekly hours), ranked "find cover", auto-fill of gaps, and publish with blocking rules and override. |
+| Time & attendance | Live clock-ins matched to the roster (late, no-show, flagged punch review), timesheets with an exceptions-only view, bulk approve and period lock.                                                                                                                                                                                                         |
+| Leave             | Requests with cover impact before approval, suggested approval order when two requests clash, team calendar with public holidays, balances and a request form.                                                                                                                                                                                             |
+| People            | Directory with licence expiry and a wellbeing indicator.                                                                                                                                                                                                                                                                                                   |
 
 `Ask anything` (⌘K) shows the conversational assistant with canned answers.
 

@@ -35,6 +35,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('rules', [WorkforceController::class, 'rules'])
         ->middleware(EnsureRoleCan::class.':rules')->name('rules');
 
+    Route::get('services', [WorkforceController::class, 'services'])
+        ->middleware(EnsureRoleCan::class.':services')->name('services');
+
     Route::get('tenants', [WorkforceController::class, 'tenants'])
         ->middleware(EnsureRoleCan::class.':tenants')->name('tenants');
 

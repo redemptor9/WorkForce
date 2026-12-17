@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use App\Workforce\Demo\HealthcareDemo;
+use App\Workforce\Demo\ServicesDemo;
 use App\Workforce\Role;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -81,7 +82,7 @@ class WorkforceScreensTest extends TestCase
             ->has('insights', 4)
         );
 
-        foreach (['schedule', 'attendance', 'leave', 'people', 'output', 'pay', 'messages', 'rules', 'tenants', 'audit', 'integrations'] as $route) {
+        foreach (['schedule', 'attendance', 'leave', 'people', 'output', 'pay', 'messages', 'rules', 'services', 'tenants', 'audit', 'integrations'] as $route) {
             $this->get(route($route))->assertOk();
         }
     }
@@ -142,6 +143,10 @@ class WorkforceScreensTest extends TestCase
             ->where('employees', fn ($employees) => collect($employees)
                 ->reject(fn ($e) => $e['id'] === HealthcareDemo::SELF_EMPLOYEE_ID)
                 ->every(fn ($e) => $e['rate'] === 0))
+        );
+        $this->get(route('services'))->assertInertia(fn (Assert $page) => $page
+            ->component('services/index')
+            ->where('selfId', ServicesDemo::SELF_STAFF_ID)
         );
         $this->get(route('pay'))->assertForbidden();
         $this->get(route('output'))->assertForbidden();

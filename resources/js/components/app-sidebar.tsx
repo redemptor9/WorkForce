@@ -6,6 +6,7 @@ import {
     CalendarRange,
     History,
     Plug,
+    Scissors,
     ChartNoAxesColumnIncreasing,
     Clock,
     LayoutGrid,
@@ -38,6 +39,7 @@ import {
     people,
     rules,
     schedule,
+    services,
     tenants,
 } from '@/routes';
 import type { NavItem } from '@/types';
@@ -84,6 +86,12 @@ export function AppSidebar() {
             href: output(),
             icon: ChartNoAxesColumnIncreasing,
             ability: 'output',
+        },
+        {
+            title: isSelfService ? 'My services' : 'Services & sales',
+            href: services(),
+            icon: Scissors,
+            ability: 'services',
         },
         {
             title: 'Pay & commission',

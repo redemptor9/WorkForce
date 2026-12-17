@@ -8,6 +8,7 @@ use App\Workforce\CurrentRole;
 use App\Workforce\Demo\HealthcareDemo;
 use App\Workforce\Demo\ModulesDemo;
 use App\Workforce\Demo\PlatformDemo;
+use App\Workforce\Demo\ServicesDemo;
 use App\Workforce\Role;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -23,6 +24,7 @@ class WorkforceController extends Controller
         private HealthcareDemo $demo,
         private ModulesDemo $modules,
         private PlatformDemo $platform,
+        private ServicesDemo $services,
     ) {}
 
     public function dashboard(Request $request): Response
@@ -122,6 +124,17 @@ class WorkforceController extends Controller
         return $this->page($request, 'rules/index', [
             'shiftTypes' => $this->demo->shiftTypes(),
             ...$this->modules->rules(),
+        ]);
+    }
+
+    /** The salon runs its own catalogue, so this page is not translated. */
+    public function services(Request $request): Response
+    {
+        $role = CurrentRole::resolve($request);
+
+        return Inertia::render('services/index', [
+            ...$this->services->all(),
+            'selfId' => $role->isSelfService() ? ServicesDemo::SELF_STAFF_ID : null,
         ]);
     }
 

@@ -17,25 +17,24 @@ import {
     Sidebar,
     SidebarContent,
     SidebarFooter,
-    SidebarGroup,
-    SidebarGroupLabel,
     SidebarHeader,
     SidebarMenu,
-    SidebarMenuBadge,
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { useWorkspace } from '@/hooks/use-workspace';
-import { attendance, dashboard, leave, people, schedule } from '@/routes';
+import {
+    attendance,
+    dashboard,
+    leave,
+    messages,
+    output,
+    pay,
+    people,
+    rules,
+    schedule,
+} from '@/routes';
 import type { NavItem } from '@/types';
-
-/** Modules on the roadmap, shown so the shape of the product is visible. */
-const upcoming = [
-    { title: 'Output', icon: ChartNoAxesColumnIncreasing },
-    { title: 'Pay & commission', icon: BadgeDollarSign },
-    { title: 'Messages', icon: MessageSquareText },
-    { title: 'Rules & templates', icon: SlidersHorizontal },
-];
 
 export function AppSidebar() {
     const { can, isSelfService, organisation } = useWorkspace();
@@ -73,6 +72,33 @@ export function AppSidebar() {
         },
     ];
 
+    const more: (NavItem & { ability: string })[] = [
+        {
+            title: 'Output',
+            href: output(),
+            icon: ChartNoAxesColumnIncreasing,
+            ability: 'output',
+        },
+        {
+            title: 'Pay & commission',
+            href: pay(),
+            icon: BadgeDollarSign,
+            ability: 'pay',
+        },
+        {
+            title: 'Messages',
+            href: messages(),
+            icon: MessageSquareText,
+            ability: 'messages',
+        },
+        {
+            title: 'Rules & templates',
+            href: rules(),
+            icon: SlidersHorizontal,
+            ability: 'rules',
+        },
+    ];
+
     return (
         <Sidebar collapsible="icon" variant="inset">
             <SidebarHeader>
@@ -99,32 +125,20 @@ export function AppSidebar() {
             </SidebarHeader>
 
             <SidebarContent>
-                <NavMain items={items.filter((i) => can(i.ability))} />
-
-                {!isSelfService && (
-                    <SidebarGroup className="px-2 py-0">
-                        <SidebarGroupLabel>Coming next</SidebarGroupLabel>
-                        <SidebarMenu>
-                            {upcoming.map((item) => (
-                                <SidebarMenuItem key={item.title}>
-                                    <SidebarMenuButton
-                                        disabled
-                                        aria-disabled
-                                        tooltip={{
-                                            children: `${item.title} (coming next)`,
-                                        }}
-                                        className="opacity-60"
-                                    >
-                                        <item.icon />
-                                        <span>{item.title}</span>
-                                    </SidebarMenuButton>
-                                    <SidebarMenuBadge className="text-[10px] text-muted-foreground">
-                                        Soon
-                                    </SidebarMenuBadge>
-                                </SidebarMenuItem>
-                            ))}
-                        </SidebarMenu>
-                    </SidebarGroup>
+                {isSelfService ? (
+                    <NavMain
+                        items={[...items, ...more].filter((i) =>
+                            can(i.ability),
+                        )}
+                    />
+                ) : (
+                    <>
+                        <NavMain items={items.filter((i) => can(i.ability))} />
+                        <NavMain
+                            label="Manage"
+                            items={more.filter((i) => can(i.ability))}
+                        />
+                    </>
                 )}
             </SidebarContent>
 

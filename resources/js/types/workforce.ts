@@ -178,3 +178,82 @@ export type SelfService = {
         premium: string;
     }[];
 };
+
+export type OutputDay = {
+    date: string;
+    label: string;
+    patients: number;
+    careHours: number;
+    tasks: number;
+};
+
+export type OutputPerson = {
+    employeeId: number;
+    shifts: number;
+    patients: number;
+    tasks: number;
+    notesOnTime: number;
+    incidents: number;
+};
+
+export type OutputData = {
+    period: string;
+    targetChppd: number;
+    days: OutputDay[];
+    people: OutputPerson[];
+};
+
+export type Incentive = {
+    id: number;
+    name: string;
+    rule: string;
+    budget: number;
+    spent: number;
+    earners: [number, number][];
+};
+
+export type PayData = {
+    period: string;
+    payDate: string;
+    multipliers: { overtime: number; night: number; weekend: number };
+    incentives: Incentive[];
+};
+
+export type Channel = {
+    id: string;
+    name: string;
+    kind: 'announcement' | 'team';
+    members: number;
+    unread: number;
+};
+
+export type Message = {
+    id: number;
+    channel: string;
+    authorId: number | null;
+    author?: string;
+    body: string;
+    at: string;
+    ack?: { required: boolean; done: number; of: number };
+    swap?: { status: 'open' | 'taken' };
+};
+
+export type Rule = {
+    id: string;
+    name: string;
+    value: number | null;
+    unit: string | null;
+    severity: 'block' | 'warn';
+    enabled: boolean;
+    source: string;
+};
+
+export type RuleGroup = { name: string; rules: Rule[] };
+
+export type IndustryTemplate = {
+    id: string;
+    name: string;
+    active: boolean;
+    summary: string;
+    terms: string[];
+};

@@ -82,6 +82,44 @@ class WorkforceScreensTest extends TestCase
         $this->get(route('schedule'))->assertForbidden();
     }
 
+    public function test_team_lead_opens_the_second_wave_modules(): void
+    {
+        $this->actingAs(User::factory()->create());
+
+        $this->get(route('output'))->assertInertia(fn (Assert $page) => $page
+            ->component('output/index')
+            ->has('output.days', 7)
+        );
+        $this->get(route('pay'))->assertInertia(fn (Assert $page) => $page
+            ->component('pay/index')
+            ->has('pay.incentives', 3)
+        );
+        $this->get(route('messages'))->assertInertia(fn (Assert $page) => $page
+            ->component('messages/index')
+            ->has('channels', 4)
+        );
+        $this->get(route('rules'))->assertInertia(fn (Assert $page) => $page
+            ->component('rules/index')
+            ->has('groups', 4)
+            ->where('workspace.abilities', fn ($abilities) => ! collect($abilities)->contains('rules.edit'))
+        );
+    }
+
+    public function test_employee_gets_messages_but_not_pay_or_rules(): void
+    {
+        $this->actingAsRole('employee');
+
+        $this->get(route('messages'))->assertInertia(fn (Assert $page) => $page
+            ->where('selfId', HealthcareDemo::SELF_EMPLOYEE_ID)
+            ->where('employees', fn ($employees) => collect($employees)
+                ->reject(fn ($e) => $e['id'] === HealthcareDemo::SELF_EMPLOYEE_ID)
+                ->every(fn ($e) => $e['rate'] === 0))
+        );
+        $this->get(route('pay'))->assertForbidden();
+        $this->get(route('output'))->assertForbidden();
+        $this->get(route('rules'))->assertForbidden();
+    }
+
     public function test_unknown_roles_are_rejected(): void
     {
         $this->actingAs(User::factory()->create());

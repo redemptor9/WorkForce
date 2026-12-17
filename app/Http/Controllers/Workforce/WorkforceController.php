@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Workforce;
 use App\Http\Controllers\Controller;
 use App\Workforce\CurrentRole;
 use App\Workforce\Demo\HealthcareDemo;
+use App\Workforce\Demo\ModulesDemo;
 use App\Workforce\Role;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -16,7 +17,7 @@ use Inertia\Response;
  */
 class WorkforceController extends Controller
 {
-    public function __construct(private HealthcareDemo $demo) {}
+    public function __construct(private HealthcareDemo $demo, private ModulesDemo $modules) {}
 
     public function dashboard(Request $request): Response
     {
@@ -79,6 +80,42 @@ class WorkforceController extends Controller
         return Inertia::render('people/index', [
             'employees' => $this->employeesFor($role),
             'timesheets' => $this->demo->timesheets(),
+        ]);
+    }
+
+    public function output(Request $request): Response
+    {
+        return Inertia::render('output/index', [
+            'employees' => $this->employeesFor(CurrentRole::resolve($request)),
+            'output' => $this->modules->output(),
+        ]);
+    }
+
+    public function pay(Request $request): Response
+    {
+        return Inertia::render('pay/index', [
+            'employees' => $this->employeesFor(CurrentRole::resolve($request)),
+            'timesheets' => $this->demo->timesheets(),
+            'pay' => $this->modules->pay(),
+        ]);
+    }
+
+    public function messages(Request $request): Response
+    {
+        $role = CurrentRole::resolve($request);
+
+        return Inertia::render('messages/index', [
+            'employees' => $this->employeesFor($role, includeTeam: true),
+            'selfId' => $this->selfId($role) ?? 2,
+            ...$this->modules->messages(),
+        ]);
+    }
+
+    public function rules(): Response
+    {
+        return Inertia::render('rules/index', [
+            'shiftTypes' => $this->demo->shiftTypes(),
+            ...$this->modules->rules(),
         ]);
     }
 

@@ -54,13 +54,13 @@ enum Role: string
     {
         return match ($this) {
             self::PlatformAdmin => ['dashboard'],
-            self::OrgAdmin => ['dashboard', 'schedule', 'schedule.edit', 'attendance', 'attendance.approve', 'leave', 'leave.approve', 'people'],
-            self::Hr => ['dashboard', 'schedule', 'attendance', 'attendance.approve', 'leave', 'leave.approve', 'people'],
-            self::SiteManager => ['dashboard', 'schedule', 'schedule.edit', 'attendance', 'attendance.approve', 'leave', 'leave.approve', 'people'],
-            self::TeamLead => ['dashboard', 'schedule', 'schedule.edit', 'attendance', 'attendance.approve', 'leave', 'leave.approve', 'people'],
-            self::Employee => ['dashboard', 'schedule', 'attendance', 'leave'],
-            self::Contractor => ['dashboard', 'schedule', 'attendance'],
-            self::Auditor => ['dashboard', 'schedule', 'attendance', 'leave'],
+            self::OrgAdmin => ['dashboard', 'schedule', 'schedule.edit', 'attendance', 'attendance.approve', 'leave', 'leave.approve', 'people', 'output', 'pay', 'pay.export', 'messages', 'rules', 'rules.edit'],
+            self::Hr => ['dashboard', 'schedule', 'attendance', 'attendance.approve', 'leave', 'leave.approve', 'people', 'output', 'pay', 'pay.export', 'messages', 'rules', 'rules.edit'],
+            self::SiteManager => ['dashboard', 'schedule', 'schedule.edit', 'attendance', 'attendance.approve', 'leave', 'leave.approve', 'people', 'output', 'pay', 'messages', 'rules', 'rules.edit'],
+            self::TeamLead => ['dashboard', 'schedule', 'schedule.edit', 'attendance', 'attendance.approve', 'leave', 'leave.approve', 'people', 'output', 'pay', 'messages', 'rules'],
+            self::Employee => ['dashboard', 'schedule', 'attendance', 'leave', 'messages'],
+            self::Contractor => ['dashboard', 'schedule', 'attendance', 'messages'],
+            self::Auditor => ['dashboard', 'schedule', 'attendance', 'leave', 'output', 'pay', 'rules'],
         };
     }
 

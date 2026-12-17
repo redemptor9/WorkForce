@@ -54,7 +54,7 @@ function wellbeing(e: Employee, t: Timesheet | undefined) {
 }
 
 export default function People({ employees, timesheets }: Props) {
-    const { today, organisation, team } = useWorkspace();
+    const { today, team } = useWorkspace();
     const [query, setQuery] = useState('');
     const rows = employees.filter((e) =>
         `${e.name} ${e.role} ${e.grade}`
@@ -68,7 +68,7 @@ export default function People({ employees, timesheets }: Props) {
             <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
                 <PageHeader
                     title="People"
-                    description={`${employees.length} staff in ${team}, ${organisation}`}
+                    description={`${employees.length} staff · ${team}`}
                     actions={
                         <InputGroup className="w-64">
                             <InputGroupAddon>
@@ -173,10 +173,6 @@ export default function People({ employees, timesheets }: Props) {
                         </TableBody>
                     </Table>
                 </Card>
-                <p className="text-xs text-muted-foreground">
-                    Wellbeing uses overtime, night hours and time since leave.
-                    Only the person, their lead and HR can see it.
-                </p>
             </div>
         </>
     );

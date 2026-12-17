@@ -87,11 +87,6 @@ export default function Leave({ employees, leave }: Props) {
             <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
                 <PageHeader
                     title={isSelfService ? 'My leave' : 'Leave'}
-                    description={
-                        isSelfService
-                            ? 'Balances update as leave accrues each month.'
-                            : 'See the effect on cover before you approve.'
-                    }
                     actions={
                         isSelfService ? (
                             <RequestLeave
@@ -239,30 +234,28 @@ function RequestList({
                         <Sparkles className="mt-0.5 size-4 shrink-0 text-primary" />
                         <div className="text-sm">
                             <div className="font-medium">
-                                Suggested order:{' '}
-                                {plan.approve.length > 0 &&
-                                    `approve ${plan.approve.map((r) => name(r.employeeId)).join(', ')}; `}
-                                delay{' '}
+                                Approve{' '}
+                                {plan.approve
+                                    .map((r) => name(r.employeeId))
+                                    .join(', ')}
+                                , delay{' '}
                                 {plan.delay
                                     .map((d) => name(d.r.employeeId))
                                     .join(', ')}
                             </div>
-                            <div className="mt-1 text-muted-foreground">
+                            <div className="mt-0.5 text-muted-foreground">
                                 {plan.delay.map((d) => (
                                     <span key={d.r.id}>
-                                        Approving {name(d.r.employeeId)} as well
-                                        leaves {d.count} of {nurses.size} nurses
+                                        Otherwise {d.count}/{nurses.size} nurses
                                         on{' '}
                                         {formatDate(d.date, {
                                             weekday: 'short',
                                             day: 'numeric',
                                             month: 'short',
-                                        })}
-                                        , below the minimum of{' '}
-                                        {leave.minimumCover}.{' '}
+                                        })}{' '}
+                                        (min {leave.minimumCover}).{' '}
                                     </span>
                                 ))}
-                                Requests are ranked by the date they were sent.
                             </div>
                         </div>
                     </div>
@@ -338,8 +331,8 @@ function RequestList({
                                 isNurse && (
                                     <div className="flex flex-col gap-2 rounded-lg bg-muted/50 p-3">
                                         <div className="text-xs font-medium text-muted-foreground">
-                                            Nurses available if approved
-                                            (minimum {leave.minimumCover})
+                                            Nurses if approved · min{' '}
+                                            {leave.minimumCover}
                                         </div>
                                         <div className="flex flex-wrap gap-1.5">
                                             {impact.map((i) => (
@@ -371,16 +364,12 @@ function RequestList({
                                             <p className="flex items-start gap-1.5 text-sm">
                                                 <Sparkles className="mt-0.5 size-4 shrink-0 text-primary" />
                                                 <span>
-                                                    Approving drops the ward
-                                                    below minimum on{' '}
+                                                    Below minimum on{' '}
                                                     {breaches
                                                         .map((b) =>
                                                             formatDate(b.date),
                                                         )
                                                         .join(', ')}
-                                                    . Suggest delaying this one
-                                                    or booking agency cover
-                                                    first.
                                                 </span>
                                             </p>
                                         )}
